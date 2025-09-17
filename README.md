@@ -3,36 +3,25 @@
 ## Project Information
 - **App Name:** FitTrack Pro
 - **Group Members:** Tamim Saadat (s4012842) & Serg Angelo Torres (s3954826)
-- **GitHub Repository:** https://github.com/rmit-iPSE-s2-2025/a2-s4022842-S3954826
+- **GitHub Repository:** https://github.com/rmit-iPSE-s2-2025/A2-s3954826-s4022842
 
 ## Assignment Details
 - **Course:** COSC2471/3139 iPhone Software Engineering
-- **Assignment:** A1 - Complete iOS SwiftUI & Software Engineering (SE) Artefacts
+- **Assignment:** A2 - Complete iOS SwiftUI & Software Engineering (SE) Artefacts
 
 ## Project Overview
 FitTrack Pro is a comprehensive fitness tracking iOS application built with SwiftUI. The app combines essential fitness tracking features with community-driven motivation through workout buddy matching and community challenges.
 
 ## Key Features
-1. **Home Dashboard** - Daily progress and motivational content
+1. **Home Dashboard** - Daily progress and dynamic motivational content
 2. **Workout Tracker** - Weekly statistics and activity logging
 3. **Add Workout** - Comprehensive workout logging form
 4. **Buddy Match** - Workout partner matching system
 5. **Community Challenges** - Challenge participation and progress tracking
 
 ## Technical Requirements Met
-✅ 5 connected screens implemented  
-✅ Custom Layout protocol (ActivityGraphLayout)  
-✅ SwiftUI layouts and components  
-✅ Data structures for storage (no databases)  
-✅ Clean, well-commented code  
-✅ Apple HIG compliance  
 
-## Features
-- **Workout Tracking**: Multiple workout types, duration, calories, exercises
-- **Achievements System**: Unlockable badges and progress tracking
-- **Activity Analytics**: Weekly activity graph with custom layout
-- **Social Features**: Buddy matching and community challenges
-- **Dashboard**: Personalized welcome and quick stats
+## Working Features
 
 ## Technical Stack
 - **Framework**: SwiftUI
@@ -46,24 +35,8 @@ FitTrack Pro is a comprehensive fitness tracking iOS application built with Swif
 3. Build and run the project
 
 ## Project Structure
-```
-FitTrack pro IOS application/
-├── ContentView.swift              # Main content view
-├── HomeView.swift                 # Dashboard
-├── AddWorkoutView.swift           # Workout logging
-├── AchievementsView.swift         # Achievements system
-├── BuddyMatchView.swift           # Social matching
-├── CommunityChallengeView.swift   # Community features
-├── ActivityGraphLayout.swift      # Custom activity graph
-├── DataModels.swift               # Data structures
-└── DataManagers.swift             # Business logic
-```
 
 ## Architecture
-- **MVVM Pattern**: Model-View-ViewModel architecture
-- **ObservableObject**: Reactive data binding
-- **Environment Objects**: Shared state management
-- **Custom Layout**: ActivityGraphLayout protocol implementation
 
 ## Testing
 - **Unit Tests**: Data models and business logic
@@ -80,7 +53,7 @@ FitTrack pro IOS application/
 
 ## Contributors
 - **Tamim Saadat** - Main developer
-- **Serg Angelo Torres** - Team member
+- **Serg Angelo Torres** - Main Researcher & UI/UX Designer
 
 ## License
 This project is created for educational purposes as part of the RMIT iOS Programming course.
