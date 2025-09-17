@@ -1,0 +1,132 @@
+import Foundation
+import SwiftUI
+
+// MARK: - Workout Manager
+class WorkoutManager: ObservableObject {
+    @Published var workouts: [Workout] = []
+    @Published var weeklyStats: WeeklyStats = WeeklyStats()
+    
+    init() {
+        loadSampleData()
+        calculateWeeklyStats()
+    }
+    
+    func addWorkout(_ workout: Workout) {
+        workouts.append(workout)
+        calculateWeeklyStats()
+    }
+    
+    func calculateWeeklyStats() {
+        let calendar = Calendar.current
+        let now = Date()
+        let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        
+        let weeklyWorkouts = workouts.filter { workout in
+            workout.date >= weekStart
+        }
+        
+        weeklyStats = WeeklyStats(
+            totalDuration: weeklyWorkouts.reduce(0) { $0 + $1.duration },
+            totalCalories: weeklyWorkouts.reduce(0) { $0 + $1.caloriesBurned },
+            workoutCount: weeklyWorkouts.count
+        )
+    }
+    
+    private func loadSampleData() {
+        let sampleWorkouts = [
+            Workout(type: .cardio, duration: 930, caloriesBurned: 222, date: Date().addingTimeInterval(-86400), notes: "Morning run", exercises: []),
+            Workout(type: .cardio, duration: 900, caloriesBurned: 300, date: Date().addingTimeInterval(-172800), notes: "Cycling", exercises: []),
+            Workout(type: .strength, duration: 435, caloriesBurned: 50, date: Date().addingTimeInterval(-345600), notes: "Upper body", exercises: []),
+            Workout(type: .cardio, duration: 630, caloriesBurned: 150, date: Date().addingTimeInterval(-432000), notes: "Jogging", exercises: []),
+            Workout(type: .core, duration: 630, caloriesBurned: 222, date: Date().addingTimeInterval(-518400), notes: "Ab workout", exercises: []),
+            Workout(type: .cardio, duration: 1545, caloriesBurned: 332, date: Date().addingTimeInterval(-604800), notes: "Long run", exercises: [])
+        ]
+        
+        workouts = sampleWorkouts
+    }
+}
+
+struct WeeklyStats {
+    var totalDuration: TimeInterval = 0
+    var totalCalories: Int = 0
+    var workoutCount: Int = 0
+    
+    var formattedDuration: String {
+        let hours = Int(totalDuration) / 3600
+        let minutes = Int(totalDuration) % 3600 / 60
+        return "\(hours).\(minutes) hr"
+    }
+}
+
+// MARK: - Buddy Manager
+class BuddyManager: ObservableObject {
+    @Published var availableBuddies: [Buddy] = []
+    @Published var matchedBuddies: [Buddy] = []
+    
+    init() {
+        loadSampleBuddies()
+    }
+    
+    func matchWithBuddy(_ buddy: Buddy) {
+        if let index = availableBuddies.firstIndex(where: { $0.id == buddy.id }) {
+            var matchedBuddy = availableBuddies[index]
+            matchedBuddy.isMatched = true
+            matchedBuddies.append(matchedBuddy)
+            availableBuddies.remove(at: index)
+        }
+    }
+    
+    private func loadSampleBuddies() {
+        availableBuddies = [
+            Buddy(name: "Jane Doe", profileImage: "person.circle.fill", distance: 1.7, focus: ["Cardio", "Core"], bio: "Looking for morning workout buddies!"),
+            Buddy(name: "Mike Johnson", profileImage: "person.circle.fill", distance: 2.3, focus: ["Strength", "Cardio"], bio: "Fitness enthusiast seeking motivated partners"),
+            Buddy(name: "Sarah Wilson", profileImage: "person.circle.fill", distance: 0.8, focus: ["Yoga", "Core"], bio: "Yoga instructor looking for workout companions")
+        ]
+    }
+}
+
+// MARK: - Challenge Manager
+class ChallengeManager: ObservableObject {
+    @Published var activeChallenges: [Challenge] = []
+    @Published var completedChallenges: [Challenge] = []
+    
+    init() {
+        loadSampleChallenges()
+    }
+    
+    func joinChallenge(_ challenge: Challenge) {
+        // Implementation for joining challenges
+    }
+    
+    private func loadSampleChallenges() {
+        activeChallenges = [
+            Challenge(title: "30-Day Calf Raises", description: "Complete 30 calf raises daily", target: 30, currentProgress: 15, unit: "reps", startDate: Date(), endDate: Date().addingTimeInterval(2592000), participants: 45, isActive: true),
+            Challenge(title: "Weekly Running", description: "Run 20km this week", target: 20, currentProgress: 12, unit: "km", startDate: Date(), endDate: Date().addingTimeInterval(604800), participants: 23, isActive: true)
+        ]
+    }
+}
+
+// MARK: - Achievement Manager
+class AchievementManager: ObservableObject {
+    @Published var achievements: [Achievement] = []
+    
+    init() {
+        loadSampleAchievements()
+    }
+    
+    func unlockAchievement(_ achievement: Achievement) {
+        if let index = achievements.firstIndex(where: { $0.id == achievement.id }) {
+            achievements[index].isUnlocked = true
+            achievements[index].dateUnlocked = Date()
+        }
+    }
+    
+    private func loadSampleAchievements() {
+        achievements = [
+            Achievement(title: "First Workout", description: "Complete your first workout", icon: "star.fill", isUnlocked: true, progress: 1, target: 1, dateUnlocked: Date().addingTimeInterval(-86400)),
+            Achievement(title: "Week Warrior", description: "Complete 5 workouts in a week", icon: "trophy.fill", isUnlocked: false, progress: 3, target: 5),
+            Achievement(title: "Calorie Burner", description: "Burn 1000 calories in a week", icon: "flame.fill", isUnlocked: false, progress: 750, target: 1000),
+            Achievement(title: "Social Butterfly", description: "Connect with 3 workout buddies", icon: "person.2.fill", isUnlocked: false, progress: 1, target: 3)
+        ]
+    }
+}
