@@ -4,6 +4,7 @@
 - **App Name:** FitTrack Pro
 - **Group Members:** Tamim Saadat (s4012842) & Serg Angelo Torres (s3954826)
 - **GitHub Repository:** https://github.com/rmit-iPSE-s2-2025/A2-s3954826-s4022842
+- **MIRO Board:** https://miro.com/app/board/uXjVJHUPjZo=/
 
 ## Assignment Details
 - **Course:** COSC2471/3139 iPhone Software Engineering
