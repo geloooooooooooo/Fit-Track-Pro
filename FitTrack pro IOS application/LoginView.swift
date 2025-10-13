@@ -2,369 +2,368 @@
 //  LoginView.swift
 //  FitTrack pro IOS application
 //
-//  Created by Assistant on 10/11/25.
+//  Created by Serg on 10/12/25.
 //
+
 
 import SwiftUI
 
-/**
- * Login View
- *
- * Handles user authentication with email/password
- * Features:
- * - User login
- * - New user registration
- * - Password reset
- * - Guest mode (anonymous sign-in)
- */
 struct LoginView: View {
-    @EnvironmentObject var dataManager: UnifiedDataManager
-    @State private var email = ""
-    @State private var password = ""
-    @State private var confirmPassword = ""
-    @State private var isLoginMode = true
-    @State private var isLoading = false
-    @State private var errorMessage = ""
-    @State private var showingAlert = false
-    @State private var showingPasswordReset = false
-    @State private var resetEmail = ""
+    @StateObject private var viewModel: AuthenticationViewModel
+    @EnvironmentObject var firebaseManager: FirebaseManager
+    @State private var showResetPassword = false
+    
+    init(firebaseManager: FirebaseManager) {
+        _viewModel = StateObject(wrappedValue: AuthenticationViewModel(firebaseManager: firebaseManager))
+    }
     
     var body: some View {
-        NavigationView {
+        ZStack {
+            // Background Gradient
+            LinearGradient(
+                gradient: Gradient(colors: [Color.purple.opacity(0.6), Color.blue.opacity(0.4)]),
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+            
             ScrollView {
-                VStack(spacing: 30) {
-                    // MARK: - Header
-                    VStack(spacing: 16) {
-                        Image(systemName: "figure.run.circle.fill")
-                            .font(.system(size: 80))
-                            .foregroundColor(.blue)
-                        
-                        Text("FitTrack Pro")
-                            .font(.system(size: 40, weight: .bold))
-                        
-                        Text(isLoginMode ? "Welcome Back!" : "Create Account")
-                            .font(.title2)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.top, 50)
+                VStack(spacing: 25) {
+                    // Logo/Header
+                    headerSection
                     
-                    // MARK: - Form
-                    VStack(spacing: 20) {
-                        // Email Field
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Email")
-                                .font(.headline)
-                            
-                            TextField("Enter your email", text: $email)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                                .keyboardType(.emailAddress)
-                                .autocapitalization(.none)
-                                .autocorrectionDisabled()
-                        }
-                        
-                        // Password Field
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Password")
-                                .font(.headline)
-                            
-                            SecureField("Enter your password", text: $password)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                        }
-                        
-                        // Confirm Password (Registration only)
-                        if !isLoginMode {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Confirm Password")
-                                    .font(.headline)
-                                
-                                SecureField("Confirm your password", text: $confirmPassword)
-                                    .textFieldStyle(RoundedBorderTextFieldStyle())
-                            }
-                        }
-                        
-                        // Action Button
-                        Button(action: handleAuthAction) {
-                            HStack {
-                                if isLoading {
-                                    ProgressView()
-                                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                                }
-                                
-                                Text(isLoginMode ? "Sign In" : "Create Account")
-                                    .fontWeight(.semibold)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(isFormValid ? Color.blue : Color.gray)
-                            .foregroundColor(.white)
-                            .cornerRadius(12)
-                        }
-                        .disabled(!isFormValid || isLoading)
-                        
-                        // Toggle Mode Button
-                        Button(action: {
-                            withAnimation {
-                                isLoginMode.toggle()
-                                errorMessage = ""
-                                password = ""
-                                confirmPassword = ""
-                            }
-                        }) {
-                            Text(isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Sign In")
-                                .foregroundColor(.blue)
-                                .font(.subheadline)
-                        }
-                        
-                        // Forgot Password (Login only)
-                        if isLoginMode {
-                            Button(action: {
-                                showingPasswordReset = true
-                            }) {
-                                Text("Forgot Password?")
-                                    .foregroundColor(.blue)
-                                    .font(.subheadline)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 30)
+                    // Form Fields
+                    formFieldsSection
                     
-                    // MARK: - Guest Mode
-                    VStack(spacing: 15) {
-                        HStack {
-                            Rectangle()
-                                .frame(height: 1)
-                                .foregroundColor(.gray.opacity(0.3))
-                            
-                            Text("OR")
-                                .font(.caption)
-                                .foregroundColor(.gray)
-                            
-                            Rectangle()
-                                .frame(height: 1)
-                                .foregroundColor(.gray.opacity(0.3))
-                        }
-                        .padding(.horizontal, 30)
-                        
-                        Button(action: handleGuestMode) {
-                            HStack {
-                                Image(systemName: "person.crop.circle")
-                                Text("Continue as Guest")
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color.gray.opacity(0.2))
-                            .foregroundColor(.primary)
-                            .cornerRadius(12)
-                        }
-                        .padding(.horizontal, 30)
-                    }
+                    // Action Button
+                    actionButtonSection
                     
-                    Spacer()
+                    // Toggle Mode
+                    toggleModeSection
+                    
+                    // Forgot Password
+                    if !viewModel.isSignUpMode {
+                        forgotPasswordSection
+                    }
+                }
+                .padding(.horizontal, 30)
+                .padding(.vertical, 50)
+            }
+        }
+        .alert("Authentication", isPresented: $viewModel.showError) {
+            Button("OK", role: .cancel) { }
+        } message: {
+            Text(viewModel.errorMessage ?? "An error occurred")
+        }
+        .sheet(isPresented: $showResetPassword) {
+            PasswordResetView(viewModel: viewModel)
+        }
+    }
+    
+    // MARK: - Header Section
+    private var headerSection: some View {
+        VStack(spacing: 15) {
+            Image(systemName: "figure.run.circle.fill")
+                .font(.system(size: 80))
+                .foregroundColor(.white)
+            
+            Text("FitTrack Pro")
+                .font(.system(size: 36, weight: .bold))
+                .foregroundColor(.white)
+            
+            Text(viewModel.isSignUpMode ? "Create Your Account" : "Welcome Back")
+                .font(.title3)
+                .foregroundColor(.white.opacity(0.9))
+        }
+        .padding(.bottom, 30)
+    }
+    
+    // MARK: - Form Fields Section
+    private var formFieldsSection: some View {
+        VStack(spacing: 20) {
+            // Full Name (Sign Up Only)
+            if viewModel.isSignUpMode {
+                CustomTextField(
+                    placeholder: "Full Name",
+                    text: $viewModel.fullName,
+                    icon: "person.fill"
+                )
+            }
+            
+            // Email
+            CustomTextField(
+                placeholder: "Email",
+                text: $viewModel.email,
+                icon: "envelope.fill",
+                keyboardType: .emailAddress,
+                isValid: viewModel.isEmailValid || viewModel.email.isEmpty
+            )
+            
+            // Password
+            CustomSecureField(
+                placeholder: "Password",
+                text: $viewModel.password,
+                icon: "lock.fill"
+            )
+            
+            // Password Requirements (Sign Up Only)
+            if viewModel.isSignUpMode {
+                PasswordRequirementsView(requirements: viewModel.getPasswordRequirements())
+            }
+            
+            // Confirm Password (Sign Up Only)
+            if viewModel.isSignUpMode {
+                CustomSecureField(
+                    placeholder: "Confirm Password",
+                    text: $viewModel.confirmPassword,
+                    icon: "lock.fill",
+                    isValid: viewModel.doPasswordsMatch || viewModel.confirmPassword.isEmpty
+                )
+                
+                if !viewModel.confirmPassword.isEmpty && !viewModel.doPasswordsMatch {
+                    Text("Passwords do not match")
+                        .font(.caption)
+                        .foregroundColor(.red)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 5)
                 }
             }
-            .navigationBarHidden(true)
-            .alert("Error", isPresented: $showingAlert) {
-                Button("OK") { }
-            } message: {
-                Text(errorMessage)
+        }
+    }
+    
+    // MARK: - Action Button Section
+    private var actionButtonSection: some View {
+        Button(action: {
+            if viewModel.isSignUpMode {
+                viewModel.signUp()
+            } else {
+                viewModel.signIn()
             }
-            .sheet(isPresented: $showingPasswordReset) {
-                PasswordResetView(email: $resetEmail)
-                    .environmentObject(dataManager)
-            }
-        }
-    }
-    
-    // MARK: - Computed Properties
-    
-    private var isFormValid: Bool {
-        if isLoginMode {
-            return !email.isEmpty && !password.isEmpty && password.count >= 6
-        } else {
-            return !email.isEmpty && 
-                   !password.isEmpty && 
-                   password == confirmPassword && 
-                   password.count >= 6 &&
-                   email.contains("@")
-        }
-    }
-    
-    // MARK: - Actions
-    
-    private func handleAuthAction() {
-        isLoading = true
-        errorMessage = ""
-        
-        if isLoginMode {
-            handleSignIn()
-        } else {
-            handleRegistration()
-        }
-    }
-    
-    private func handleSignIn() {
-        print("🔐 Attempting sign in with email: \(email)")
-        dataManager.firebaseManager.signIn(email: email, password: password) { success, error in
-            DispatchQueue.main.async {
-                isLoading = false
-                if success {
-                    print("✅ Sign in successful - Existing user")
-                    // Authentication state will automatically update and show main app
+        }) {
+            HStack {
+                if viewModel.isLoading {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
                 } else {
-                    print("❌ Sign in failed: \(error ?? "Unknown error")")
-                    errorMessage = error ?? "Sign in failed. Please check your credentials."
-                    showingAlert = true
+                    Text(viewModel.isSignUpMode ? "Sign Up" : "Sign In")
+                        .font(.headline)
                 }
             }
+            .frame(maxWidth: .infinity)
+            .frame(height: 50)
+            .background(
+                viewModel.isSignUpMode ?
+                    (viewModel.canSignUp ? Color.green : Color.gray) :
+                    (viewModel.canSignIn ? Color.blue : Color.gray)
+            )
+            .foregroundColor(.white)
+            .cornerRadius(15)
         }
-    }
-    
-    private func handleRegistration() {
-        print("📝 Attempting registration with email: \(email)")
-        dataManager.firebaseManager.createUser(email: email, password: password) { success, error in
-            DispatchQueue.main.async {
-                isLoading = false
-                if success {
-                    print("✅ Registration successful - Saving user profile...")
-                    // Save the profile with onboarding data
-                    self.saveUserProfile()
-                    // User is now authenticated and profile is saved
-                } else {
-                    print("❌ Registration failed: \(error ?? "Unknown error")")
-                    errorMessage = error ?? "Registration failed. Please try again."
-                    showingAlert = true
-                }
-            }
-        }
-    }
-    
-    private func saveUserProfile() {
-        // Get onboarding data
-        let name = UserDefaults.standard.string(forKey: "onboardingName") ?? "User"
-        let age = UserDefaults.standard.string(forKey: "onboardingAge") ?? "25"
-        let weight = UserDefaults.standard.string(forKey: "onboardingWeight") ?? "70"
-        let targetWeight = UserDefaults.standard.string(forKey: "onboardingTargetWeight") ?? ""
-        let height = UserDefaults.standard.string(forKey: "onboardingHeight") ?? "170"
-        let goals = UserDefaults.standard.array(forKey: "onboardingGoals") as? [String] ?? []
-        
-        // Create profile
-        let profile = UserProfile(
-            name: name,
-            email: dataManager.firebaseManager.currentUser?.email ?? email,
-            fitnessGoals: goals,
-            currentWeight: Double(weight) ?? 70.0,
-            targetWeight: Double(targetWeight),
-            height: Double(height) ?? 170.0,
-            age: Int(age) ?? 25,
-            activityLevel: .moderatelyActive
+        .disabled(
+            viewModel.isLoading ||
+            (viewModel.isSignUpMode ? !viewModel.canSignUp : !viewModel.canSignIn)
         )
-        
-        // Save to Firebase
-        dataManager.saveUserProfile(profile)
-        print("✅ User profile saved to Firebase with name: \(name)")
+        .padding(.top, 10)
     }
     
-    private func handleGuestMode() {
-        print("👤 User chose guest mode")
-        dataManager.firebaseManager.signInAnonymously()
-        // Guest users skip to main app
+    // MARK: - Toggle Mode Section
+    private var toggleModeSection: some View {
+        Button(action: {
+            withAnimation {
+                viewModel.toggleMode()
+            }
+        }) {
+            HStack {
+                Text(viewModel.isSignUpMode ? "Already have an account?" : "Don't have an account?")
+                    .foregroundColor(.white.opacity(0.8))
+                Text(viewModel.isSignUpMode ? "Sign In" : "Sign Up")
+                    .fontWeight(.bold)
+                    .foregroundColor(.white)
+            }
+        }
+    }
+    
+    // MARK: - Forgot Password Section
+    private var forgotPasswordSection: some View {
+        Button(action: {
+            showResetPassword = true
+        }) {
+            Text("Forgot Password?")
+                .font(.subheadline)
+                .foregroundColor(.white.opacity(0.9))
+        }
+    }
+}
+
+// MARK: - Custom TextField
+struct CustomTextField: View {
+    let placeholder: String
+    @Binding var text: String
+    let icon: String
+    var keyboardType: UIKeyboardType = .default
+    var isValid: Bool = true
+    
+    var body: some View {
+        HStack {
+            Image(systemName: icon)
+                .foregroundColor(.gray)
+                .frame(width: 30)
+            
+            TextField(placeholder, text: $text)
+                .keyboardType(keyboardType)
+                .autocapitalization(.none)
+                .disableAutocorrection(true)
+        }
+        .padding()
+        .background(Color.white)
+        .cornerRadius(10)
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(isValid ? Color.clear : Color.red, lineWidth: 1)
+        )
+    }
+}
+
+// MARK: - Custom Secure Field
+struct CustomSecureField: View {
+    let placeholder: String
+    @Binding var text: String
+    let icon: String
+    var isValid: Bool = true
+    @State private var isSecured: Bool = true
+    
+    var body: some View {
+        HStack {
+            Image(systemName: icon)
+                .foregroundColor(.gray)
+                .frame(width: 30)
+            
+            if isSecured {
+                SecureField(placeholder, text: $text)
+            } else {
+                TextField(placeholder, text: $text)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
+            }
+            
+            Button(action: {
+                isSecured.toggle()
+            }) {
+                Image(systemName: isSecured ? "eye.slash.fill" : "eye.fill")
+                    .foregroundColor(.gray)
+            }
+        }
+        .padding()
+        .background(Color.white)
+        .cornerRadius(10)
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .stroke(isValid ? Color.clear : Color.red, lineWidth: 1)
+        )
+    }
+}
+
+// MARK: - Password Requirements View
+struct PasswordRequirementsView: View {
+    let requirements: [PasswordRequirement]
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(requirements) { requirement in
+                HStack(spacing: 8) {
+                    Image(systemName: requirement.isMet ? "checkmark.circle.fill" : "circle")
+                        .foregroundColor(requirement.isMet ? .green : .white.opacity(0.6))
+                        .font(.caption)
+                    
+                    Text(requirement.text)
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.9))
+                }
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.1))
+        .cornerRadius(10)
     }
 }
 
 // MARK: - Password Reset View
-
 struct PasswordResetView: View {
-    @EnvironmentObject var dataManager: UnifiedDataManager
-    @Environment(\.dismiss) private var dismiss
-    @Binding var email: String
-    @State private var isLoading = false
-    @State private var message = ""
-    @State private var showingAlert = false
+    @ObservedObject var viewModel: AuthenticationViewModel
+    @Environment(\.dismiss) var dismiss
     
     var body: some View {
         NavigationView {
-            VStack(spacing: 30) {
-                Image(systemName: "lock.rotation")
-                    .font(.system(size: 60))
-                    .foregroundColor(.blue)
+            ZStack {
+                LinearGradient(
+                    gradient: Gradient(colors: [Color.purple.opacity(0.6), Color.blue.opacity(0.4)]),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
                 
-                Text("Reset Password")
-                    .font(.title)
-                    .fontWeight(.bold)
-                
-                Text("Enter your email address and we'll send you a link to reset your password.")
-                    .multilineTextAlignment(.center)
-                    .foregroundColor(.secondary)
-                    .padding(.horizontal)
-                
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Email")
-                        .font(.headline)
+                VStack(spacing: 30) {
+                    Image(systemName: "lock.rotation")
+                        .font(.system(size: 60))
+                        .foregroundColor(.white)
                     
-                    TextField("Enter your email", text: $email)
-                        .textFieldStyle(RoundedBorderTextFieldStyle())
-                        .keyboardType(.emailAddress)
-                        .autocapitalization(.none)
-                }
-                .padding(.horizontal, 30)
-                
-                Button(action: handlePasswordReset) {
-                    HStack {
-                        if isLoading {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                    Text("Reset Password")
+                        .font(.title)
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
+                    
+                    Text("Enter your email address and we'll send you a link to reset your password")
+                        .multilineTextAlignment(.center)
+                        .foregroundColor(.white.opacity(0.9))
+                        .padding(.horizontal, 30)
+                    
+                    CustomTextField(
+                        placeholder: "Email",
+                        text: $viewModel.email,
+                        icon: "envelope.fill",
+                        keyboardType: .emailAddress,
+                        isValid: viewModel.isEmailValid || viewModel.email.isEmpty
+                    )
+                    .padding(.horizontal, 30)
+                    
+                    Button(action: {
+                        viewModel.resetPassword()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            dismiss()
                         }
-                        
-                        Text("Send Reset Link")
-                            .fontWeight(.semibold)
+                    }) {
+                        HStack {
+                            if viewModel.isLoading {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                            } else {
+                                Text("Send Reset Link")
+                                    .font(.headline)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(viewModel.isEmailValid ? Color.blue : Color.gray)
+                        .foregroundColor(.white)
+                        .cornerRadius(15)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(email.isEmpty ? Color.gray : Color.blue)
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
+                    .disabled(!viewModel.isEmailValid || viewModel.isLoading)
+                    .padding(.horizontal, 30)
+                    
+                    Spacer()
                 }
-                .disabled(email.isEmpty || isLoading)
-                .padding(.horizontal, 30)
-                
-                Spacer()
+                .padding(.top, 50)
             }
-            .padding(.top, 50)
-            .navigationBarItems(trailing: Button("Cancel") {
-                dismiss()
-            })
-            .alert("Password Reset", isPresented: $showingAlert) {
-                Button("OK") {
-                    if message.contains("sent") {
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Cancel") {
                         dismiss()
                     }
+                    .foregroundColor(.white)
                 }
-            } message: {
-                Text(message)
-            }
-        }
-    }
-    
-    private func handlePasswordReset() {
-        guard !email.isEmpty else { return }
-        
-        isLoading = true
-        dataManager.firebaseManager.resetPassword(email: email) { success, error in
-            DispatchQueue.main.async {
-                isLoading = false
-                if success {
-                    message = "Password reset email sent! Check your inbox."
-                } else {
-                    message = error ?? "Failed to send reset email"
-                }
-                showingAlert = true
             }
         }
     }
 }
-
-#Preview {
-    LoginView()
-        .environmentObject(UnifiedDataManager())
-}
-

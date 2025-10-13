@@ -1,16 +1,17 @@
 //
-//  WorkoutTrackerViewModel.swift
-//  FitTrack pro IOS application
+// WorkoutTrackerViewModel.swift
+// FitTrack pro IOS application
 //
-//  Created by Tamim on 8/27/25.
+// Created by Tamim on 8/27/25.
 //
 
 import Foundation
 import SwiftUI
+import Combine
 
 /**
  * Workout Tracker ViewModel
- *
+ 
  * Manages the state and business logic for the WorkoutTrackerView.
  * Handles workout history, statistics, and filtering.
  */
@@ -24,12 +25,12 @@ class WorkoutTrackerViewModel: ObservableObject {
     
     // MARK: - Dependencies
     private let workoutManager: WorkoutManager
+    private var cancellables = Set<AnyCancellable>()  
     
     // MARK: - Initialization
     init(workoutManager: WorkoutManager) {
         self.workoutManager = workoutManager
         self.statistics = WorkoutStatistics()
-        
         setupWorkoutObserver()
         updateData()
     }
@@ -74,8 +75,8 @@ class WorkoutTrackerViewModel: ObservableObject {
     private func filterWorkouts() {
         let calendar = Calendar.current
         let now = Date()
-        
         let startDate: Date
+        
         switch selectedTimeframe {
         case .week:
             startDate = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
@@ -116,8 +117,6 @@ class WorkoutTrackerViewModel: ObservableObject {
             mostPopularType: mostPopularType
         )
     }
-    
-    private var cancellables = Set<AnyCancellable>()
 }
 
 // MARK: - Supporting Data Structures
@@ -156,6 +155,3 @@ struct WorkoutStatistics {
         }
     }
 }
-
-// MARK: - Combine Import
-import Combine

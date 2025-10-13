@@ -5,17 +5,76 @@ import SwiftUI
 class WorkoutManager: ObservableObject {
     @Published var workouts: [Workout] = []
     @Published var weeklyStats: WeeklyStats = WeeklyStats()
+    @Published var isLoading: Bool = false
+    @Published var errorMessage: String?
     
-    init() {
-        loadSampleData()
+    private var firebaseManager: FirebaseManager?
+    
+    // MARK: - Initialization
+    init(firebaseManager: FirebaseManager? = nil) {
+        self.firebaseManager = firebaseManager
         calculateWeeklyStats()
     }
     
+    // MARK: - Set Firebase Manager (Called from ContentView)
+    func setFirebaseManager(_ manager: FirebaseManager) {
+        print("🔗 setFirebaseManager called")
+        self.firebaseManager = manager
+        print("🔗 FirebaseManager set, loading workouts...")
+        loadWorkoutsFromFirebase()
+    }
+    
+    // MARK: - Add Workout (WITH FIREBASE!)
     func addWorkout(_ workout: Workout) {
+        // Add to local array immediately
         workouts.append(workout)
         calculateWeeklyStats()
+        
+        print("📝 Adding workout...")
+        // ✅ Save to Firebase if available
+        if let firebaseManager = firebaseManager {
+            print("✅ Firebase available, saving...")
+            firebaseManager.saveWorkout(workout)
+            print("✅ Workout saved to Firebase")
+        } else {
+            print("⚠️ Firebase not available - firebaseManager is nil")
+        }
     }
     
+    // MARK: - Load from Firebase
+    func loadWorkoutsFromFirebase() {
+        guard let firebaseManager = firebaseManager else {
+            print("⚠️ Cannot load workouts - FirebaseManager is nil")
+            return
+        }
+        
+        print("🔄 Fetching workouts from Firebase...")
+        isLoading = true
+        
+        firebaseManager.fetchWorkouts { [weak self] fetchedWorkouts in
+            DispatchQueue.main.async {
+                self?.workouts = fetchedWorkouts
+                self?.calculateWeeklyStats()
+                self?.isLoading = false
+                print("✅ Loaded \(fetchedWorkouts.count) workouts from Firebase")
+            }
+        }
+    }
+    
+    // MARK: - Delete Workout
+    func deleteWorkout(_ workout: Workout) {
+        if let index = workouts.firstIndex(where: { $0.id == workout.id }) {
+            workouts.remove(at: index)
+            calculateWeeklyStats()
+            
+            // Delete from Firebase
+            if let firebaseManager = firebaseManager {
+                firebaseManager.deleteWorkout(workout)
+            }
+        }
+    }
+    
+    // MARK: - Calculate Weekly Stats
     func calculateWeeklyStats() {
         let calendar = Calendar.current
         let now = Date()
@@ -32,31 +91,14 @@ class WorkoutManager: ObservableObject {
         )
     }
     
-    private func loadSampleData() {
-        let sampleWorkouts = [
-            Workout(type: .cardio, duration: 930, caloriesBurned: 222, date: Date().addingTimeInterval(-86400), notes: "Morning run", exercises: []),
-            Workout(type: .cardio, duration: 900, caloriesBurned: 300, date: Date().addingTimeInterval(-172800), notes: "Cycling", exercises: []),
-            Workout(type: .strength, duration: 435, caloriesBurned: 50, date: Date().addingTimeInterval(-345600), notes: "Upper body", exercises: []),
-            Workout(type: .cardio, duration: 630, caloriesBurned: 150, date: Date().addingTimeInterval(-432000), notes: "Jogging", exercises: []),
-            Workout(type: .core, duration: 630, caloriesBurned: 222, date: Date().addingTimeInterval(-518400), notes: "Ab workout", exercises: []),
-            Workout(type: .cardio, duration: 1545, caloriesBurned: 332, date: Date().addingTimeInterval(-604800), notes: "Long run", exercises: [])
-        ]
-        
-        workouts = sampleWorkouts
+    // MARK: - Refresh (Pull to refresh)
+    func refresh() {
+        loadWorkoutsFromFirebase()
     }
 }
 
-struct WeeklyStats {
-    var totalDuration: TimeInterval = 0
-    var totalCalories: Int = 0
-    var workoutCount: Int = 0
-    
-    var formattedDuration: String {
-        let hours = Int(totalDuration) / 3600
-        let minutes = Int(totalDuration) % 3600 / 60
-        return "\(hours).\(minutes) hr"
-    }
-}
+
+
 
 // MARK: - Buddy Manager
 class BuddyManager: ObservableObject {

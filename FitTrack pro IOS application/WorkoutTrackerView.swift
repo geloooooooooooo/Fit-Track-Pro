@@ -188,6 +188,10 @@ struct WorkoutCardView: View {
 }
 
 #Preview {
-    WorkoutTrackerView()
-        .environmentObject(WorkoutManager())
+    let firebaseManager = FirebaseManager()
+    let workoutManager = WorkoutManager(firebaseManager: firebaseManager)
+    
+    return WorkoutTrackerView()
+        .environmentObject(workoutManager)
 }
+

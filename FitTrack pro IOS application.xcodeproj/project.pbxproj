@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D5B0D5222E9C8E9400FCC1FE /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = D5B0D5212E9C8E9400FCC1FE /* FirebaseCore */; };
+		D5B0D5242E9C8E9B00FCC1FE /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = D5B0D5232E9C8E9B00FCC1FE /* FirebaseCore */; };
+		D5B0D5262E9C8E9B00FCC1FE /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = D5B0D5252E9C8E9B00FCC1FE /* FirebaseFirestore */; };
+		D5B0D5282E9C8EA100FCC1FE /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = D5B0D5272E9C8EA100FCC1FE /* FirebaseAuth */; };
+		D5B0D5402E9CC2B600FCC1FE /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = D5B0D53F2E9CC2B600FCC1FE /* GoogleService-Info.plist */; };
+		D5B0D5422E9CC4BA00FCC1FE /* AuthenticationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5B0D5412E9CC4B200FCC1FE /* AuthenticationViewModel.swift */; };
 		E717FD8D2E5EDFF200CD83E9 /* FitTrack_pro_IOS_applicationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E717FD8C2E5EDFF200CD83E9 /* FitTrack_pro_IOS_applicationApp.swift */; };
 		E717FD8F2E5EDFF200CD83E9 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E717FD8E2E5EDFF200CD83E9 /* ContentView.swift */; };
 		E717FD912E5EDFF300CD83E9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E717FD902E5EDFF300CD83E9 /* Assets.xcassets */; };
@@ -26,7 +32,6 @@
 		E74BF5732E9A951000865921 /* SwiftDataModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74BF5672E9A951000865921 /* SwiftDataModels.swift */; };
 		E74BF5742E9A951000865921 /* FirebaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74BF5682E9A951000865921 /* FirebaseManager.swift */; };
 		E74BF5752E9A951000865921 /* AddWorkoutViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74BF5692E9A951000865921 /* AddWorkoutViewModel.swift */; };
-		E74BF5762E9A951000865921 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74BF56A2E9A951000865921 /* RootView.swift */; };
 		E74BF5772E9A951000865921 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74BF56B2E9A951000865921 /* OnboardingView.swift */; };
 		E74BF5782E9A951000865921 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74BF56C2E9A951000865921 /* HomeViewModel.swift */; };
 		E74BF5792E9A951000865921 /* SwiftDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E74BF56D2E9A951000865921 /* SwiftDataManager.swift */; };
@@ -54,6 +59,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		D5B0D53F2E9CC2B600FCC1FE /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		D5B0D5412E9CC4B200FCC1FE /* AuthenticationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationViewModel.swift; sourceTree = "<group>"; };
 		E717FD892E5EDFF200CD83E9 /* FitTrack pro IOS application.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "FitTrack pro IOS application.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E717FD8C2E5EDFF200CD83E9 /* FitTrack_pro_IOS_applicationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FitTrack_pro_IOS_applicationApp.swift; sourceTree = "<group>"; };
 		E717FD8E2E5EDFF200CD83E9 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -76,7 +83,6 @@
 		E74BF5672E9A951000865921 /* SwiftDataModels.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SwiftDataModels.swift; sourceTree = "<group>"; };
 		E74BF5682E9A951000865921 /* FirebaseManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FirebaseManager.swift; sourceTree = "<group>"; };
 		E74BF5692E9A951000865921 /* AddWorkoutViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AddWorkoutViewModel.swift; sourceTree = "<group>"; };
-		E74BF56A2E9A951000865921 /* RootView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		E74BF56B2E9A951000865921 /* OnboardingView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		E74BF56C2E9A951000865921 /* HomeViewModel.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		E74BF56D2E9A951000865921 /* SwiftDataManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SwiftDataManager.swift; sourceTree = "<group>"; };
@@ -91,6 +97,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D5B0D5242E9C8E9B00FCC1FE /* FirebaseCore in Frameworks */,
+				D5B0D5222E9C8E9400FCC1FE /* FirebaseCore in Frameworks */,
+				D5B0D5262E9C8E9B00FCC1FE /* FirebaseFirestore in Frameworks */,
+				D5B0D5282E9C8EA100FCC1FE /* FirebaseAuth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -111,12 +121,20 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		D5B0D5202E9C8E9400FCC1FE /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		E717FD802E5EDFF100CD83E9 = {
 			isa = PBXGroup;
 			children = (
 				E717FD8B2E5EDFF200CD83E9 /* FitTrack pro IOS application */,
 				E717FD9C2E5EDFF400CD83E9 /* FitTrack pro IOS applicationTests */,
 				E717FDA62E5EDFF400CD83E9 /* FitTrack pro IOS applicationUITests */,
+				D5B0D5202E9C8E9400FCC1FE /* Frameworks */,
 				E717FD8A2E5EDFF200CD83E9 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -134,30 +152,31 @@
 		E717FD8B2E5EDFF200CD83E9 /* FitTrack pro IOS application */ = {
 			isa = PBXGroup;
 			children = (
+				D5B0D5412E9CC4B200FCC1FE /* AuthenticationViewModel.swift */,
+				E717FDBC2E5EE58A00CD83E9 /* AchievementsView.swift */,
+				E717FDBE2E5EE5AD00CD83E9 /* ActivityGraphLayout.swift */,
+				E717FDC02E5EE5DC00CD83E9 /* AddWorkoutView.swift */,
 				E74BF5692E9A951000865921 /* AddWorkoutViewModel.swift */,
+				E717FD902E5EDFF300CD83E9 /* Assets.xcassets */,
+				E717FDC22E5EE5FF00CD83E9 /* BuddyMatchView.swift */,
+				E717FDC42E5EE61F00CD83E9 /* CommunityChallengeView.swift */,
+				E717FD8E2E5EDFF200CD83E9 /* ContentView.swift */,
+				E717FDB82E5EE51200CD83E9 /* DataManagers.swift */,
+				E717FDBA2E5EE54200CD83E9 /* DataModels.swift */,
 				E74BF5682E9A951000865921 /* FirebaseManager.swift */,
+				E717FD8C2E5EDFF200CD83E9 /* FitTrack_pro_IOS_applicationApp.swift */,
+				E717FDB62E5EE3D300CD83E9 /* HomeView.swift */,
+				D5B0D53F2E9CC2B600FCC1FE /* GoogleService-Info.plist */,
 				E74BF56C2E9A951000865921 /* HomeViewModel.swift */,
 				E74BF5712E9A951000865921 /* LoginView.swift */,
 				E74BF56B2E9A951000865921 /* OnboardingView.swift */,
-				E74BF56A2E9A951000865921 /* RootView.swift */,
+				E717FD922E5EDFF300CD83E9 /* Preview Content */,
 				E74BF5662E9A951000865921 /* SplashScreenView.swift */,
 				E74BF56D2E9A951000865921 /* SwiftDataManager.swift */,
 				E74BF5672E9A951000865921 /* SwiftDataModels.swift */,
 				E74BF56E2E9A951000865921 /* UnifiedDataManager.swift */,
 				E74BF56F2E9A951000865921 /* WorkoutTrackerView.swift */,
 				E74BF5702E9A951000865921 /* WorkoutTrackerViewModel.swift */,
-				E717FD8C2E5EDFF200CD83E9 /* FitTrack_pro_IOS_applicationApp.swift */,
-				E717FDBE2E5EE5AD00CD83E9 /* ActivityGraphLayout.swift */,
-				E717FDBA2E5EE54200CD83E9 /* DataModels.swift */,
-				E717FDB82E5EE51200CD83E9 /* DataManagers.swift */,
-				E717FDC02E5EE5DC00CD83E9 /* AddWorkoutView.swift */,
-				E717FDC42E5EE61F00CD83E9 /* CommunityChallengeView.swift */,
-				E717FDBC2E5EE58A00CD83E9 /* AchievementsView.swift */,
-				E717FDC22E5EE5FF00CD83E9 /* BuddyMatchView.swift */,
-				E717FDB62E5EE3D300CD83E9 /* HomeView.swift */,
-				E717FD8E2E5EDFF200CD83E9 /* ContentView.swift */,
-				E717FD902E5EDFF300CD83E9 /* Assets.xcassets */,
-				E717FD922E5EDFF300CD83E9 /* Preview Content */,
 			);
 			path = "FitTrack pro IOS application";
 			sourceTree = "<group>";
@@ -275,6 +294,9 @@
 				Base,
 			);
 			mainGroup = E717FD802E5EDFF100CD83E9;
+			packageReferences = (
+				D5B0D51F2E9C8E7900FCC1FE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			productRefGroup = E717FD8A2E5EDFF200CD83E9 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -292,6 +314,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E717FD942E5EDFF300CD83E9 /* Preview Assets.xcassets in Resources */,
+				D5B0D5402E9CC2B600FCC1FE /* GoogleService-Info.plist in Resources */,
 				E717FD912E5EDFF300CD83E9 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -325,6 +348,7 @@
 				E717FD8F2E5EDFF200CD83E9 /* ContentView.swift in Sources */,
 				E74BF5722E9A951000865921 /* SplashScreenView.swift in Sources */,
 				E717FDBF2E5EE5AD00CD83E9 /* ActivityGraphLayout.swift in Sources */,
+				D5B0D5422E9CC4BA00FCC1FE /* AuthenticationViewModel.swift in Sources */,
 				E74BF57D2E9A951000865921 /* LoginView.swift in Sources */,
 				E74BF57A2E9A951000865921 /* UnifiedDataManager.swift in Sources */,
 				E74BF57C2E9A951000865921 /* WorkoutTrackerViewModel.swift in Sources */,
@@ -338,7 +362,6 @@
 				E74BF5772E9A951000865921 /* OnboardingView.swift in Sources */,
 				E74BF5792E9A951000865921 /* SwiftDataManager.swift in Sources */,
 				E717FDC32E5EE5FF00CD83E9 /* BuddyMatchView.swift in Sources */,
-				E74BF5762E9A951000865921 /* RootView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -502,7 +525,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"FitTrack pro IOS application/Preview Content\"";
-				DEVELOPMENT_TEAM = 6CR5QK6329;
+				DEVELOPMENT_TEAM = GDLH8Q3WT2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -531,7 +554,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"FitTrack pro IOS application/Preview Content\"";
-				DEVELOPMENT_TEAM = 6CR5QK6329;
+				DEVELOPMENT_TEAM = GDLH8Q3WT2;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -668,6 +691,40 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		D5B0D51F2E9C8E7900FCC1FE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.4.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D5B0D5212E9C8E9400FCC1FE /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5B0D51F2E9C8E7900FCC1FE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		D5B0D5232E9C8E9B00FCC1FE /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5B0D51F2E9C8E7900FCC1FE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		D5B0D5252E9C8E9B00FCC1FE /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5B0D51F2E9C8E7900FCC1FE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		D5B0D5272E9C8EA100FCC1FE /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5B0D51F2E9C8E7900FCC1FE /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E717FD812E5EDFF100CD83E9 /* Project object */;
 }

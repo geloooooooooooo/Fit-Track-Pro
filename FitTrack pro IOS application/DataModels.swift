@@ -112,3 +112,21 @@ struct UserProfile: Codable {
         case extremelyActive = "Extremely Active"
     }
 }
+// MARK: - Weekly Stats
+struct WeeklyStats {
+    var totalDuration: TimeInterval = 0
+    var totalCalories: Int = 0
+    var workoutCount: Int = 0
+    
+    var formattedDuration: String {
+        let hours = Int(totalDuration) / 3600
+        let minutes = Int(totalDuration) % 3600 / 60
+        return "\(hours)h \(minutes)m"
+    }
+    
+    var averageCaloriesPerWorkout: Int {
+        workoutCount > 0 ? totalCalories / workoutCount : 0
+    }
+}
+
+

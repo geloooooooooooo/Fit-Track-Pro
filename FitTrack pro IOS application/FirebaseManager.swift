@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Firebase
 import FirebaseCore
 import FirebaseFirestore
 import FirebaseAuth
@@ -108,81 +109,180 @@ class FirebaseManager: ObservableObject {
     }
     
     
-    // MARK: - Workout Operations
+    // MARK: - User-Scoped Workout Methods (Updated)
     
     func saveWorkout(_ workout: Workout) {
-        print("🔐 Authentication status: \(isAuthenticated)")
-        print("👤 Current user: \(currentUser?.uid ?? "No user")")
-        guard isAuthenticated else { 
-            print("❌ Not authenticated, cannot save workout")
-            return 
+        guard let userId = currentUser?.uid else {
+            print("❌ No authenticated user")
+            return
         }
         
         let workoutData: [String: Any] = [
-            "id": workout.id.uuidString,
             "type": workout.type.rawValue,
             "duration": workout.duration,
             "caloriesBurned": workout.caloriesBurned,
-            "date": workout.date,
+            "date": Timestamp(date: workout.date),
             "notes": workout.notes,
             "exercises": workout.exercises.map { exercise in
                 [
-                    "id": exercise.id.uuidString,
                     "name": exercise.name,
                     "sets": exercise.sets,
                     "reps": exercise.reps,
                     "weight": exercise.weight ?? 0,
                     "duration": exercise.duration ?? 0
                 ]
-            },
-            "lastUpdated": Date()
+            }
         ]
         
-        db.collection("workouts").document(workout.id.uuidString).setData(workoutData) { error in
-            if let error = error {
-                print("Error saving workout to Firebase: \(error)")
-            } else {
-                print("Workout saved to Firebase successfully")
+        db.collection("users")
+            .document(userId)
+            .collection("workouts")
+            .document(workout.id.uuidString)
+            .setData(workoutData) { error in
+                if let error = error {
+                    print("❌ Error saving workout: \(error)")
+                } else {
+                    print("✅ Workout saved to users/\(userId)/workouts")
+                }
             }
-        }
     }
-    
+
     func fetchWorkouts(completion: @escaping ([Workout]) -> Void) {
-        guard isAuthenticated else { 
+        guard let userId = currentUser?.uid else {
+            print("❌ No authenticated user")
             completion([])
-            return 
+            return
         }
         
-        db.collection("workouts")
+        db.collection("users")
+            .document(userId)
+            .collection("workouts")
             .order(by: "date", descending: true)
             .getDocuments { snapshot, error in
                 if let error = error {
-                    print("Error fetching workouts from Firebase: \(error)")
+                    print("❌ Error fetching workouts: \(error)")
                     completion([])
                     return
                 }
                 
-                var workouts: [Workout] = []
-                for document in snapshot?.documents ?? [] {
-                    if let workout = self.parseWorkout(from: document) {
-                        workouts.append(workout)
+                let workouts = snapshot?.documents.compactMap { doc -> Workout? in
+                    let data = doc.data()
+                    
+                    guard let typeString = data["type"] as? String,
+                          let type = Workout.WorkoutType(rawValue: typeString),
+                          let duration = data["duration"] as? TimeInterval,
+                          let caloriesBurned = data["caloriesBurned"] as? Int,
+                          let timestamp = data["date"] as? Timestamp,
+                          let notes = data["notes"] as? String else {
+                        return nil
                     }
-                }
+                    
+                    let date = timestamp.dateValue()
+                    let exercisesData = data["exercises"] as? [[String: Any]] ?? []
+                    
+                    let exercises: [Exercise] = exercisesData.compactMap { exerciseData in
+                        guard let name = exerciseData["name"] as? String,
+                              let sets = exerciseData["sets"] as? Int,
+                              let reps = exerciseData["reps"] as? Int else {
+                            return nil
+                        }
+                        
+                        let weight = exerciseData["weight"] as? Double
+                        let duration = exerciseData["duration"] as? TimeInterval
+                        
+                        return Exercise(
+                            name: name,
+                            sets: sets,
+                            reps: reps,
+                            weight: weight != 0 ? weight : nil,
+                            duration: duration != 0 ? duration : nil
+                        )
+                    }
+                    
+                    return Workout(
+                        type: type,
+                        duration: duration,
+                        caloriesBurned: caloriesBurned,
+                        date: date,
+                        notes: notes,
+                        exercises: exercises
+                    )
+                } ?? []
+                
+                print("✅ Fetched \(workouts.count) workouts from Firebase")
                 completion(workouts)
             }
     }
     
+    // MARK: - Delete Workout
     func deleteWorkout(_ workout: Workout) {
-        guard isAuthenticated else { return }
-        
-        db.collection("workouts").document(workout.id.uuidString).delete { error in
-            if let error = error {
-                print("Error deleting workout from Firebase: \(error)")
-            } else {
-                print("Workout deleted from Firebase successfully")
-            }
+        guard let userId = currentUser?.uid else {
+            print("❌ No authenticated user")
+            return
         }
+        
+        db.collection("users")
+            .document(userId)
+            .collection("workouts")
+            .document(workout.id.uuidString)
+            .delete { error in
+                if let error = error {
+                    print("❌ Error deleting workout: \(error)")
+                } else {
+                    print("✅ Workout deleted from Firebase")
+                }
+            }
     }
+
+
+
+
+    // MARK: - Make parseWorkout public
+    func parseWorkout(from document: QueryDocumentSnapshot) -> Workout? {
+        let data = document.data()
+        
+        guard let typeString = data["type"] as? String,
+              let type = Workout.WorkoutType(rawValue: typeString),
+              let duration = data["duration"] as? TimeInterval,
+              let caloriesBurned = data["caloriesBurned"] as? Int,
+              let timestamp = data["date"] as? Timestamp,
+              let notes = data["notes"] as? String else {
+            print("⚠️ Failed to parse workout from document")
+            return nil
+        }
+        
+        let date = timestamp.dateValue()
+        let exercisesData = data["exercises"] as? [[String: Any]] ?? []
+        let exercises = exercisesData.compactMap { parseExercise(from: $0) }
+        
+        // Create workout with parsed ID from document
+        var workout = Workout(
+            type: type,
+            duration: duration,
+            caloriesBurned: caloriesBurned,
+            date: date,
+            notes: notes,
+            exercises: exercises
+        )
+        
+        // Override the ID with Firebase document ID
+        if let uuid = UUID(uuidString: document.documentID) {
+            workout = Workout(
+                type: type,
+                duration: duration,
+                caloriesBurned: caloriesBurned,
+                date: date,
+                notes: notes,
+                exercises: exercises
+            )
+        }
+        
+        return workout
+    }
+
+    
+
+
     
     // MARK: - User Profile Operations
     
@@ -393,33 +493,7 @@ class FirebaseManager: ObservableObject {
     }
     
     // MARK: - Private Parsing Methods
-    
-    private func parseWorkout(from document: QueryDocumentSnapshot) -> Workout? {
-        let data = document.data()
-        
-        guard let idString = data["id"] as? String,
-              let id = UUID(uuidString: idString),
-              let typeString = data["type"] as? String,
-              let type = Workout.WorkoutType(rawValue: typeString),
-              let duration = data["duration"] as? TimeInterval,
-              let caloriesBurned = data["caloriesBurned"] as? Int,
-              let date = data["date"] as? Date,
-              let notes = data["notes"] as? String,
-              let exercisesData = data["exercises"] as? [[String: Any]] else {
-            return nil
-        }
-        
-        let exercises = exercisesData.compactMap { parseExercise(from: $0) }
-                
-                return Workout(
-            type: type,
-            duration: duration,
-            caloriesBurned: caloriesBurned,
-            date: date,
-            notes: notes,
-                    exercises: exercises
-                )
-            }
+
             
     private func parseExercise(from data: [String: Any]) -> Exercise? {
         guard let name = data["name"] as? String,
