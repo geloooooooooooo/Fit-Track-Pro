@@ -15,6 +15,7 @@ struct ContentView: View {
     @EnvironmentObject var challengeManager: ChallengeManager
     @EnvironmentObject var achievementManager: AchievementManager
     @State private var showSplash = true
+    
 
 
     var body: some View {

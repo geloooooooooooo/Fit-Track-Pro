@@ -24,8 +24,16 @@ class FirebaseManager: ObservableObject {
     @Published var isAuthenticated = false
     @Published var currentUser: User?
     
+    /// Force logs out on app launch (only during for development)
     init() {
         setupAuthListener()
+        
+        do {
+            try Auth.auth().signOut()
+            print("Forced sign-out on app launch")
+        } catch {
+            print("Error forcing sign-out: \(error)")
+        }
     }
     
     deinit {
