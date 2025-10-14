@@ -3,6 +3,7 @@
 //  FitTrack pro IOS application
 //
 //  Created by Tamim on 8/27/25.
+//  Modified by Serg
 //
 
 import Foundation
@@ -24,7 +25,11 @@ class FirebaseManager: ObservableObject {
     @Published var isAuthenticated = false
     @Published var currentUser: User?
     
+    /// Initialize Authentication Listener
+    ///
     /// Force logs out on app launch (only during for development)
+    /// Added error handling for testing
+ 
     init() {
         setupAuthListener()
         
@@ -80,6 +85,7 @@ class FirebaseManager: ObservableObject {
                 } else {
                     print("User created successfully: \(result?.user.uid ?? "unknown")")
                     completion(true, nil)
+                    self?.fetchCurrentUserProfile()
                 }
             }
         }
@@ -99,6 +105,7 @@ class FirebaseManager: ObservableObject {
                 } else {
                     print("Sign-in successful: \(result?.user.uid ?? "unknown")")
                     completion(true, nil)
+                    self?.fetchCurrentUserProfile()
                 }
             }
         }
@@ -301,10 +308,6 @@ class FirebaseManager: ObservableObject {
 
     
 
-
-    
-    // MARK: - User Profile Operations
-    
     // MARK: - User Profile Operations
     func saveUserProfile(_ profile: 	UserProfile) {
         guard let userId = currentUser?.uid else {
@@ -373,6 +376,47 @@ class FirebaseManager: ObservableObject {
                 completion(profile)
             }
     }
+    
+    @Published var currentUserProfile: UserProfile? = nil
+
+    func fetchCurrentUserProfile() {
+        guard let userId = currentUser?.uid else {
+            currentUserProfile = nil
+            return
+        }
+        db.collection("users").document(userId)
+            .collection("profile")
+            .document("info")
+            .getDocument { document, error in
+                if let error = error {
+                    print("Failed to fetch user profile: \(error)")
+                    self.currentUserProfile = nil
+                    return
+                }
+                guard let document = document, document.exists,
+                      let data = document.data() else {
+                    self.currentUserProfile = nil
+                    return
+                }
+                
+                let profile = UserProfile(
+                    id: UUID(uuidString: document.documentID) ?? UUID(),
+                    userId: data["userId"] as? String ?? "",
+                    name: data["name"] as? String ?? "",
+                    email: data["email"] as? String ?? "",
+                    location: data["location"] as? String ?? "",
+                    bio: data["bio"] as? String ?? "",
+                    profileImageURL: data["profileImageURL"] as? String,
+                    fitnessGoals: data["fitnessGoals"] as? [String] ?? [],
+                    createdDate: (data["createdDate"] as? Timestamp)?.dateValue() ?? Date(),
+                    lastUpdated: (data["lastUpdated"] as? Timestamp)?.dateValue() ?? Date()
+                )
+                DispatchQueue.main.async {
+                    self.currentUserProfile = profile
+                }
+            }
+    }
+
 
     // MARK: - Achievement Operations
     
