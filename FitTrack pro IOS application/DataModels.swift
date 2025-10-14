@@ -58,14 +58,50 @@ struct Exercise: Identifiable, Codable {
 
 // MARK: - Buddy Data Models
 struct Buddy: Identifiable, Codable {
-    let id = UUID()
+    let id: UUID
     var name: String
-    var profileImage: String // System image name
-    var distance: Double // in km
-    var focus: [String]
+    var profileImage: String // SF Symbol name or URL
+    var distance: Double // in kilometers
+    var focus: [String] // e.g., ["Cardio", "Core"]
     var bio: String
-    var isMatched: Bool = false
+    var isMatched: Bool
+    var matchedDate: Date?
+    
+    init(id: UUID = UUID(), name: String, profileImage: String, distance: Double, focus: [String], bio: String, isMatched: Bool = false, matchedDate: Date? = nil) {
+        self.id = id
+        self.name = name
+        self.profileImage = profileImage
+        self.distance = distance
+        self.focus = focus
+        self.bio = bio
+        self.isMatched = isMatched
+        self.matchedDate = matchedDate
+    }
 }
+
+// MARK: - Buddy Request
+struct BuddyRequest: Identifiable, Codable {
+    let id: UUID
+    var fromUserId: String
+    var toUserId: String
+    var status: RequestStatus
+    var createdDate: Date
+    
+    enum RequestStatus: String, Codable {
+        case pending
+        case accepted
+        case rejected
+    }
+    
+    init(id: UUID = UUID(), fromUserId: String, toUserId: String, status: RequestStatus = .pending, createdDate: Date = Date()) {
+        self.id = id
+        self.fromUserId = fromUserId
+        self.toUserId = toUserId
+        self.status = status
+        self.createdDate = createdDate
+    }
+}
+
 
 // MARK: - Challenge Data Models
 struct Challenge: Identifiable, Codable {
@@ -94,24 +130,43 @@ struct Achievement: Identifiable, Codable {
 }
 
 // MARK: - User Profile
-struct UserProfile: Codable {
+struct UserProfile: Identifiable, Codable {
+    let id: UUID
+    var userId: String        // Firebase Auth User ID
     var name: String
     var email: String
+    var location: String
+    var bio: String
+    var profileImageURL: String?
     var fitnessGoals: [String]
-    var currentWeight: Double
-    var targetWeight: Double?
-    var height: Double
-    var age: Int
-    var activityLevel: ActivityLevel
-    
-    enum ActivityLevel: String, CaseIterable, Codable {
-        case sedentary = "Sedentary"
-        case lightlyActive = "Lightly Active"
-        case moderatelyActive = "Moderately Active"
-        case veryActive = "Very Active"
-        case extremelyActive = "Extremely Active"
+    var createdDate: Date
+    var lastUpdated: Date
+
+    init(
+        id: UUID = UUID(),
+        userId: String = "",
+        name: String = "",
+        email: String = "",
+        location: String = "",
+        bio: String = "",
+        profileImageURL: String? = nil,
+        fitnessGoals: [String] = [],
+        createdDate: Date = Date(),
+        lastUpdated: Date = Date()
+    ) {
+        self.id = id
+        self.userId = userId
+        self.name = name
+        self.email = email
+        self.location = location
+        self.bio = bio
+        self.profileImageURL = profileImageURL
+        self.fitnessGoals = fitnessGoals
+        self.createdDate = createdDate
+        self.lastUpdated = lastUpdated
     }
 }
+
 // MARK: - Weekly Stats
 struct WeeklyStats {
     var totalDuration: TimeInterval = 0
@@ -128,5 +183,4 @@ struct WeeklyStats {
         workoutCount > 0 ? totalCalories / workoutCount : 0
     }
 }
-
 

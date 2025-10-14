@@ -118,7 +118,7 @@ class BuddyManager: ObservableObject {
         }
     }
     
-    private func loadSampleBuddies() {
+    func loadSampleBuddies() {
         availableBuddies = [
             Buddy(name: "Jane Doe", profileImage: "person.circle.fill", distance: 1.7, focus: ["Cardio", "Core"], bio: "Looking for morning workout buddies!"),
             Buddy(name: "Mike Johnson", profileImage: "person.circle.fill", distance: 2.3, focus: ["Strength", "Cardio"], bio: "Fitness enthusiast seeking motivated partners"),

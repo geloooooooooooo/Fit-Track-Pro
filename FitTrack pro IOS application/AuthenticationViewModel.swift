@@ -182,15 +182,17 @@ class AuthenticationViewModel: ObservableObject {
     // MARK: - Create Initial Profile
     private func createInitialProfile() {
         let initialProfile = UserProfile(
+            userId: "",            // or firebaseManager.currentUser?.uid ?? ""
             name: fullName,
             email: email,
+            location: "",
+            bio: "",
+            profileImageURL: nil,
             fitnessGoals: [],
-            currentWeight: 0,
-            targetWeight: nil,
-            height: 0,
-            age: 0,
-            activityLevel: .moderatelyActive
+            createdDate: Date(),
+            lastUpdated: Date()
         )
+
         
         firebaseManager.saveUserProfile(initialProfile)
     }

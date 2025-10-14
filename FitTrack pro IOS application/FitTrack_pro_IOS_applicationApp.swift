@@ -1,10 +1,19 @@
+//
+// FitTrack_pro_IOS_applicationApp.swift
+// FitTrack pro IOS application
+//
+
 import SwiftUI
 import Firebase
 
 @main
 struct FitTrack_pro_IOSApp: App {
-    // Create FirebaseManager first
+    // MARK: - State Objects
     @StateObject private var firebaseManager = FirebaseManager()
+    @StateObject private var workoutManager = WorkoutManager()
+    @StateObject private var achievementManager = AchievementManager()
+    @StateObject private var buddyManager = BuddyManager()
+    @StateObject private var challengeManager = ChallengeManager()
     
     init() {
         FirebaseApp.configure()
@@ -14,10 +23,10 @@ struct FitTrack_pro_IOSApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(firebaseManager)
-                .environmentObject(WorkoutManager(firebaseManager: firebaseManager)) 
-                .environmentObject(AchievementManager())
-                .environmentObject(BuddyManager())
-                .environmentObject(ChallengeManager())
+                .environmentObject(workoutManager)
+                .environmentObject(achievementManager)
+                .environmentObject(buddyManager)
+                .environmentObject(challengeManager)
         }
     }
 }

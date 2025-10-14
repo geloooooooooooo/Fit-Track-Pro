@@ -13,7 +13,7 @@ import FirebaseAuth
 
 /**
  * Firebase Manager
- * 
+ *  
  * Handles all cloud data operations using Firebase Firestore.
  * Provides real-time synchronization and backup capabilities.
  */
@@ -36,6 +36,7 @@ class FirebaseManager: ObservableObject {
     
     // MARK: - Authentication
     
+    /// Authentication
     private func setupAuthListener() {
         authStateListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             DispatchQueue.main.async {
@@ -57,6 +58,11 @@ class FirebaseManager: ObservableObject {
     
     // MARK: - User Account Management
     
+    /// <#Description#>
+    /// - Parameters:
+    ///   - email: <#email description#>
+    ///   - password: <#password description#>
+    ///   - completion: <#completion description#>
     func createUser(email: String, password: String, completion: @escaping (Bool, String?) -> Void) {
         Auth.auth().createUser(withEmail: email, password: password) { [weak self] result, error in
             DispatchQueue.main.async {
@@ -71,6 +77,11 @@ class FirebaseManager: ObservableObject {
         }
     }
     
+    /// <#Description#>
+    /// - Parameters:
+    ///   - email: <#email description#>
+    ///   - password: <#password description#>
+    ///   - completion: <#completion description#>
     func signIn(email: String, password: String, completion: @escaping (Bool, String?) -> Void) {
         Auth.auth().signIn(withEmail: email, password: password) { [weak self] result, error in
             DispatchQueue.main.async {
@@ -286,51 +297,75 @@ class FirebaseManager: ObservableObject {
     
     // MARK: - User Profile Operations
     
-    func saveUserProfile(_ profile: UserProfile) {
-        guard isAuthenticated else { return }
+    // MARK: - User Profile Operations
+    func saveUserProfile(_ profile: 	UserProfile) {
+        guard let userId = currentUser?.uid else {
+            print("❌ No authenticated user")
+            return
+        }
         
         let profileData: [String: Any] = [
+            "userId": userId,
             "name": profile.name,
             "email": profile.email,
+            "location": profile.location,
+            "bio": profile.bio,
             "fitnessGoals": profile.fitnessGoals,
-            "currentWeight": profile.currentWeight,
-            "targetWeight": profile.targetWeight ?? 0,
-            "height": profile.height,
-            "age": profile.age,
-            "activityLevel": profile.activityLevel.rawValue,
-            "lastUpdated": Date()
+            "createdDate": Timestamp(date: profile.createdDate),
+            "lastUpdated": Timestamp(date: Date())
         ]
         
-        db.collection("userProfiles").document("current").setData(profileData) { error in
-            if let error = error {
-                print("Error saving user profile to Firebase: \(error)")
-            } else {
-                print("User profile saved to Firebase successfully")
+        db.collection("users")
+            .document(userId)
+            .collection("profile")
+            .document("info")
+            .setData(profileData, merge: true) { error in
+                if let error = error {
+                    print("❌ Error saving profile: \(error)")
+                } else {
+                    print("✅ Profile saved successfully")
+                }
             }
-        }
     }
-    
+
     func fetchUserProfile(completion: @escaping (UserProfile?) -> Void) {
-        guard isAuthenticated else { 
+        guard let userId = currentUser?.uid else {
             completion(nil)
-            return 
+            return
         }
         
-        db.collection("userProfiles").document("current").getDocument { document, error in
-            if let error = error {
-                print("Error fetching user profile from Firebase: \(error)")
-                completion(nil)
-                return
+        db.collection("users")
+            .document(userId)
+            .collection("profile")
+            .document("info")
+            .getDocument { document, error in
+                if let error = error {
+                    print("❌ Error fetching profile: \(error)")
+                    completion(nil)
+                    return
+                }
+                
+                guard let document = document, document.exists,
+                      let data = document.data() else {
+                    completion(nil)
+                    return
+                }
+                
+                let profile = UserProfile(
+                    userId: data["userId"] as? String ?? userId,
+                    name: data["name"] as? String ?? "",
+                    email: data["email"] as? String ?? "",
+                    location: data["location"] as? String ?? "",
+                    bio: data["bio"] as? String ?? "",
+                    fitnessGoals: data["fitnessGoals"] as? [String] ?? [],
+                    createdDate: (data["createdDate"] as? Timestamp)?.dateValue() ?? Date(),
+                    lastUpdated: (data["lastUpdated"] as? Timestamp)?.dateValue() ?? Date()
+                )
+                
+                completion(profile)
             }
-            
-            if let document = document, document.exists {
-                completion(self.parseUserProfile(from: document))
-            } else {
-                completion(nil)
-            }
-        }
     }
-    
+
     // MARK: - Achievement Operations
     
     func saveAchievement(_ achievement: Achievement) {
@@ -514,6 +549,9 @@ class FirebaseManager: ObservableObject {
         )
     }
     
+    /// <#Description#>
+    /// - Parameter document: <#document description#>
+    /// - Returns: <#description#>
     private func parseUserProfile(from document: DocumentSnapshot) -> UserProfile? {
         guard let data = document.data() else { return nil }
         
@@ -522,24 +560,26 @@ class FirebaseManager: ObservableObject {
               let fitnessGoals = data["fitnessGoals"] as? [String],
               let currentWeight = data["currentWeight"] as? Double,
               let height = data["height"] as? Double,
-              let age = data["age"] as? Int,
-              let activityLevelString = data["activityLevel"] as? String,
-              let activityLevel = UserProfile.ActivityLevel(rawValue: activityLevelString) else {
+              let age = data["age"] as? Int
+        else {
             return nil
         }
         
         let targetWeight = data["targetWeight"] as? Double
         
         return UserProfile(
-            name: name,
-            email: email,
-            fitnessGoals: fitnessGoals,
-            currentWeight: currentWeight,
-            targetWeight: targetWeight,
-            height: height,
-            age: age,
-            activityLevel: activityLevel
+            id: UUID(uuidString: document.documentID) ?? UUID(),
+            userId: data["userId"] as? String ?? "",
+            name: data["name"] as? String ?? "",
+            email: data["email"] as? String ?? "",
+            location: data["location"] as? String ?? "",
+            bio: data["bio"] as? String ?? "",
+            profileImageURL: data["profileImageURL"] as? String,
+            fitnessGoals: data["fitnessGoals"] as? [String] ?? [],
+            createdDate: (data["createdDate"] as? Timestamp)?.dateValue() ?? Date(),
+            lastUpdated: (data["lastUpdated"] as? Timestamp)?.dateValue() ?? Date()
         )
+
     }
     
     private func parseAchievement(from document: QueryDocumentSnapshot) -> Achievement? {
