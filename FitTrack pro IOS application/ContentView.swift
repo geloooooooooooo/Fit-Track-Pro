@@ -16,33 +16,43 @@ struct ContentView: View {
     @EnvironmentObject var achievementManager: AchievementManager
     @State private var showSplash = true
 
-    
-    
+
     var body: some View {
-        
-        Group {
-            if firebaseManager.isAuthenticated {
-                mainAppView
-                    .transition(.opacity.combined(with: .scale))
+        ZStack {
+            if showSplash {
+                SplashScreen()
+                    .onAppear {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            withAnimation {
+                                showSplash = false
+                            }
+                        }
+                    }
             } else {
-                LoginView(firebaseManager: firebaseManager)
-                    .transition(.opacity)
-            }
-        }
-        .animation(.easeInOut(duration: 0.3), value: firebaseManager.isAuthenticated)
-        .onChange(of: firebaseManager.isAuthenticated) { oldValue, newValue in
-            // ✅ Only fetch when user BECOMES authenticated
-            if newValue && !oldValue {
-                print("🔐 User authenticated - connecting Firebase and loading data")
-                workoutManager.setFirebaseManager(firebaseManager)
-                workoutManager.loadWorkoutsFromFirebase()
-            } else if !newValue && oldValue {
-                // User logged out - clear data
-                print("🚪 User logged out - clearing data")
-                workoutManager.workouts = []
+                Group {
+                    if firebaseManager.isAuthenticated {
+                        mainAppView
+                            .transition(.opacity.combined(with: .scale))
+                    } else {
+                        LoginView(firebaseManager: firebaseManager)
+                            .transition(.opacity)
+                    }
+                }
+                .animation(.easeInOut(duration: 0.3), value: firebaseManager.isAuthenticated)
+                .onChange(of: firebaseManager.isAuthenticated) { oldValue, newValue in
+                    if newValue && !oldValue {
+                        print("🔐 User authenticated - connecting Firebase and loading data")
+                        workoutManager.setFirebaseManager(firebaseManager)
+                        workoutManager.loadWorkoutsFromFirebase()
+                    } else if !newValue && oldValue {
+                        print("🚪 User logged out - clearing data")
+                        workoutManager.workouts = []
+                    }
+                }
             }
         }
     }
+
     
     
 

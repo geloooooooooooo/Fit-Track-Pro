@@ -167,7 +167,7 @@
 				E74BF56C2E9A951000865921 /* HomeViewModel.swift */,
 				E74BF56B2E9A951000865921 /* OnboardingView.swift */,
 				E74BF5702E9A951000865921 /* WorkoutTrackerViewModel.swift */,
-				E717FD922E5EDFF300CD83E9 /* View */,
+				E717FD922E5EDFF300CD83E9 /* Preview Content */,
 				E74BF5662E9A951000865921 /* SplashScreenView.swift */,
 				E74BF56F2E9A951000865921 /* WorkoutTrackerView.swift */,
 				E717FD932E5EDFF300CD83E9 /* Preview Assets.xcassets */,
@@ -175,12 +175,12 @@
 			path = "FitTrack pro IOS application";
 			sourceTree = "<group>";
 		};
-		E717FD922E5EDFF300CD83E9 /* View */ = {
+		E717FD922E5EDFF300CD83E9 /* Preview Content */ = {
 			isa = PBXGroup;
 			children = (
 				E74BF5712E9A951000865921 /* LoginView.swift */,
 			);
-			path = View;
+			path = "Preview Content";
 			sourceTree = "<group>";
 		};
 		E717FD9C2E5EDFF400CD83E9 /* FitTrack pro IOS applicationTests */ = {
