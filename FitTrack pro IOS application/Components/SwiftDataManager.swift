@@ -188,9 +188,9 @@ class SwiftDataManager: ObservableObject {
     
     func fetchBuddies() -> [Buddy] {
         let descriptor = FetchDescriptor<SwiftDataBuddy>(
-            sortBy: [SortDescriptor(\.distance, order: .forward)]
+            sortBy: [SortDescriptor(\.location, order: .forward)]
         )
-        
+
         do {
             let swiftDataBuddies = try modelContext.fetch(descriptor)
             return swiftDataBuddies.map { $0.toBuddy() }
@@ -199,11 +199,14 @@ class SwiftDataManager: ObservableObject {
             return []
         }
     }
+
     
     func updateBuddy(_ buddy: Buddy) {
+        let buddyName = buddy.name
         let descriptor = FetchDescriptor<SwiftDataBuddy>(
-            predicate: #Predicate { $0.name == buddy.name }
+            predicate: #Predicate { $0.name == buddyName }
         )
+
         
         do {
             let results = try modelContext.fetch(descriptor)

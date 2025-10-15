@@ -489,81 +489,54 @@ class FirebaseManager: ObservableObject {
     
     // MARK: - Buddy Operations
     
-    /// Save a buddy's profile to Firestore buddies collection
-    func saveBuddy(_ buddy: Buddy) {
-        guard isAuthenticated else { return }
-
-        let buddyData: [String: Any] = [
-            "userId": buddy.id.uuidString, // Use userId for uniqueness and filtering
-            "name": buddy.name,
-            "profileImage": buddy.profileImage,
-            "distance": buddy.distance,
-            "focus": buddy.focus,
-            "bio": buddy.bio,
-            "isMatched": buddy.isMatched,
-            "lastUpdated": Date()
-        ]
-
-        // Save under 'users' collection or 'buddies' collection as per your structure
-        db.collection("users").document(buddy.id.uuidString).setData(buddyData) { error in
-            if let error = error {
-                print("Error saving buddy to Firebase: \(error)")
-            } else {
-                print("Buddy saved to Firebase successfully")
-            }
-        }
-    }
-
-    // Fetch buddies from Firestore excluding current user by userId
-    func fetchBuddies(completion: @escaping ([Buddy]) -> Void) {
-        guard let currentUserId = currentUser?.uid else {
-            completion([])
-            return
-        }
-
-        db.collection("users")
-            .whereField("userId", isNotEqualTo: currentUserId)
-            .order(by: "distance", descending: false)
-            .getDocuments { snapshot, error in
-                if let error = error {
-                    print("Error fetching buddies from Firebase: \(error)")
-                    completion([])
-                    return
-                }
-
-                var buddies: [Buddy] = []
-                for document in snapshot?.documents ?? [] {
-                    if let buddy = self.parseBuddy(from: document) {
-                        buddies.append(buddy)
+    func fetchBuddiesFromFirestore(completion: @escaping ([Buddy]) -> Void) {
+        db.collection("users").getDocuments { snapshot, error in
+            var buddies: [Buddy] = []
+            let group = DispatchGroup()
+            
+            for doc in snapshot?.documents ?? [] {
+                group.enter()
+                self.db.collection("users")
+                    .document(doc.documentID)
+                    .collection("profile")
+                    .document("info")
+                    .getDocument { profileDoc, error in
+                        if let data = profileDoc?.data() {
+                            // extract name/location/etc from data here
+                            // create Buddy, append to buddies
+                        }
+                        group.leave()
                     }
-                }
+            }
+            
+            group.notify(queue: .main) {
                 completion(buddies)
             }
+        }
     }
 
-    // Helper function to parse Buddy from Firestore document
-    func parseBuddy(from document: DocumentSnapshot) -> Buddy? {
-        let data = document.data() ?? [:]
 
-        guard let name = data["name"] as? String,
-              let profileImage = data["profileImage"] as? String,
-              let distance = data["distance"] as? Double,
-              let focus = data["focus"] as? [String],
-              let bio = data["bio"] as? String else {
-            return nil
-        }
+    private func parseBuddy(from document: QueryDocumentSnapshot) -> Buddy? {
+        let data = document.data()
+        let id = UUID(uuidString: document.documentID) ?? UUID()
+        let name = data["name"] as? String ?? "Unknown"
+        let location = data["location"] as? String ?? "Unknown"
+        let bio = data["bio"] as? String ?? ""
+        let profileImage = data["profileImage"] as? String
+        let isMatched = data["isMatched"] as? Bool ?? false
+        let matchedDate: Date? = (data["matchedDate"] as? Timestamp)?.dateValue()
 
         return Buddy(
-            id: UUID(uuidString: document.documentID) ?? UUID(),
+            id: id,
             name: name,
-            profileImage: profileImage,
-            distance: distance,
-            focus: focus,
+            location: location,
             bio: bio,
-            isMatched: data["isMatched"] as? Bool ?? false,
-            matchedDate: nil // add if you want to fetch
+            profileImage: profileImage,
+            isMatched: isMatched,
+            matchedDate: matchedDate
         )
     }
+
 
     
     // MARK: - Challenge Operations
@@ -707,29 +680,8 @@ class FirebaseManager: ObservableObject {
         )
     }
     
-    private func parseBuddy(from document: QueryDocumentSnapshot) -> Buddy? {
-        let data = document.data()
-        
-        guard let idString = data["id"] as? String,
-              let id = UUID(uuidString: idString),
-              let name = data["name"] as? String,
-              let profileImage = data["profileImage"] as? String,
-              let distance = data["distance"] as? Double,
-              let focus = data["focus"] as? [String],
-              let bio = data["bio"] as? String,
-              let isMatched = data["isMatched"] as? Bool else {
-            return nil
-        }
-        
-        return Buddy(
-            name: name,
-            profileImage: profileImage,
-            distance: distance,
-            focus: focus,
-            bio: bio,
-            isMatched: isMatched
-        )
-    }
+
+
     
     private func parseChallenge(from document: QueryDocumentSnapshot) -> Challenge? {
         let data = document.data()

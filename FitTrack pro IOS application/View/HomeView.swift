@@ -112,8 +112,8 @@ struct HomeView: View {
                 .font(.headline)
                 .fontWeight(.semibold)
             
-            HStack(spacing: 20) {
-                VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 15) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text("Exercise Time")
                         .font(.caption)
                         .foregroundColor(.secondary)
@@ -125,7 +125,7 @@ struct HomeView: View {
                 
                 Spacer()
                 
-                VStack(alignment: .center, spacing: 4) {
+                VStack(alignment: .center, spacing: 3) {
                     Text("Calories Burned")
                         .font(.caption)
                         .foregroundColor(.secondary)
@@ -138,7 +138,7 @@ struct HomeView: View {
                 
                 Spacer()
                 
-                VStack(alignment: .trailing, spacing: 4) {
+                VStack(alignment: .trailing, spacing: 3) {
                     Text("Workouts Done")
                         .font(.caption)
                         .foregroundColor(.secondary)

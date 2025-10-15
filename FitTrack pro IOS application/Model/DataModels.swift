@@ -58,27 +58,47 @@ struct Exercise: Identifiable, Codable {
 }
 
 // MARK: - Buddy Data Models
-struct Buddy: Identifiable, Codable {
+struct Buddy: Identifiable {
     let id: UUID
-    var name: String
-    var profileImage: String // SF Symbol name or URL
-    var distance: Double // in kilometers
-    var focus: [String] // e.g., ["Cardio", "Core"]
-    var bio: String
-    var isMatched: Bool
-    var matchedDate: Date?
+    let name: String
+    let location: String
+    let bio: String
+    let profileImage: String?
+    let isMatched: Bool
+    let matchedDate: Date?
     
-    init(id: UUID = UUID(), name: String, profileImage: String, distance: Double, focus: [String], bio: String, isMatched: Bool = false, matchedDate: Date? = nil) {
+ 
+    init(
+        id: UUID = UUID(),
+        name: String,
+        location: String,
+        bio: String,
+        profileImage: String? = nil,
+        isMatched: Bool = false,
+        matchedDate: Date? = nil
+    ) {
         self.id = id
         self.name = name
-        self.profileImage = profileImage
-        self.distance = distance
-        self.focus = focus
+        self.location = location
         self.bio = bio
+        self.profileImage = profileImage
         self.isMatched = isMatched
         self.matchedDate = matchedDate
     }
+
+    func withMatched(_ matched: Bool) -> Buddy {
+        Buddy(
+            id: id,
+            name: name,
+            location: location,
+            bio: bio,
+            profileImage: profileImage,
+            isMatched: matched,
+            matchedDate: matched ? Date() : matchedDate
+        )
+    }
 }
+
 
 // MARK: - Buddy Request
 struct BuddyRequest: Identifiable, Codable {

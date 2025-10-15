@@ -1,79 +1,68 @@
-//
-//  BuddyMatchView.swift
-//  FitTrack pro IOS application
-//
-//  Created by Tamim on 8/27/25.
-//  Modified by Serg
-//
-
 import SwiftUI
 
 struct BuddyMatchView: View {
-    @EnvironmentObject var buddyManager: BuddyManager
-    @State private var currentBuddyIndex = 0
+    @ObservedObject var buddyManager: BuddyManager
+    @State private var currentBuddyIndex: Int = 0
     @State private var offset = CGSize.zero
     @State private var showMatchAnimation = false
-    
+    @State private var isLoading = true
+    @State private var errorMessage: String? = nil
+
+    var firebaseManager: FirebaseManager // Make sure to inject this from the parent view
+
     var body: some View {
         NavigationView {
-            ZStack {
-                // Background gradient
-                LinearGradient(
-                    gradient: Gradient(colors: [Color.purple.opacity(0.05), Color.white]),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
-                
-                VStack {
-                    if !buddyManager.availableBuddies.isEmpty {
-                        // MARK: - Buddy Profile Card with Swipe
-                        buddyProfileCardStack
-                        
-                        // MARK: - Action Buttons
-                        actionButtons
-                        
-                        Spacer()
-                    } else {
-                        // MARK: - No Buddies Available
-                        noBuddiesView
-                    }
-                }
-                .padding()
-            }
-            .navigationTitle("Find Workout Buddy")
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    NavigationLink(destination: MatchedBuddiesView()) {
-                        Image(systemName: "person.2.fill")
-                            .foregroundColor(.purple)
-                    }
+            VStack {
+                if isLoading {
+                    ProgressView("Loading buddies…")
+                        .progressViewStyle(CircularProgressViewStyle())
+                        .padding()
+                } else if let errorMessage = errorMessage {
+                    Text("Error: \(errorMessage)")
+                        .foregroundColor(.red)
+                        .padding()
+                } else if buddyManager.availableBuddies.isEmpty {
+                    noBuddiesView
+                } else {
+                    buddyProfileCardStack
+                    actionButtons
+                    Spacer()
                 }
             }
-            .overlay(
-                matchAnimationOverlay
-            )
+            .navigationTitle("Find a Buddy")
+            .onAppear {
+                loadBuddies()
+            }
+            .overlay(matchAnimationOverlay)
+        }
+        .environmentObject(buddyManager)
+    }
+
+    func loadBuddies() {
+        isLoading = true
+        errorMessage = nil
+        buddyManager.fetchBuddies(firebaseManager: firebaseManager) {
+            DispatchQueue.main.async {
+                isLoading = false
+                // errorMessage is managed if you use Result-based fetch
+            }
         }
     }
-    
+
     // MARK: - Buddy Card Stack
     private var buddyProfileCardStack: some View {
         ZStack {
-            
             ForEach(Array(buddyManager.availableBuddies.enumerated()), id: \.element.id) { index, buddy in
                 if index >= currentBuddyIndex &&
                    index < currentBuddyIndex + 2 &&
-                   index < buddyManager.availableBuddies.count {  // ✅ Add this check
+                   index < buddyManager.availableBuddies.count {
                     
                     buddyProfileCard(buddy: buddy)
                         .offset(x: index == currentBuddyIndex ? offset.width : 0)
                         .scaleEffect(index == currentBuddyIndex ? 1 : 0.95)
                         .rotationEffect(.degrees(index == currentBuddyIndex ? Double(offset.width / 20) : 0))
                         .opacity(index == currentBuddyIndex ? 1 : 0.5)
-                        .gesture(
-                            index == currentBuddyIndex ? swipeGesture : nil
-                        )
+                        .gesture(index == currentBuddyIndex ? swipeGesture : nil)
                         .zIndex(Double(buddyManager.availableBuddies.count - index))
                         .animation(.spring(), value: offset)
                 }
@@ -82,11 +71,9 @@ struct BuddyMatchView: View {
         .frame(height: 550)
     }
 
-    
     // MARK: - Buddy Profile Card
     private func buddyProfileCard(buddy: Buddy) -> some View {
         VStack(spacing: 20) {
-            // Profile Image
             ZStack {
                 Circle()
                     .fill(LinearGradient(
@@ -100,13 +87,12 @@ struct BuddyMatchView: View {
                     .fill(Color.blue)
                     .frame(width: 150, height: 150)
                 
-                Image(systemName: "person.fill")
+                Image(systemName: (buddy.profileImage?.isEmpty ?? true) ? "person.fill" : (buddy.profileImage ?? "person.fill"))
                     .font(.system(size: 80))
                     .foregroundColor(.white)
             }
             .padding(.top, 30)
             
-            // Buddy Information
             VStack(spacing: 12) {
                 Text(buddy.name)
                     .font(.title2)
@@ -116,27 +102,9 @@ struct BuddyMatchView: View {
                     Image(systemName: "location.fill")
                         .foregroundColor(.gray)
                         .font(.caption)
-                    Text(String(format: "%.1f km away", buddy.distance))
+                    Text(buddy.location)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
-                }
-                
-                VStack(spacing: 8) {
-                    Text("Focus:")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                    
-                    HStack(spacing: 8) {
-                        ForEach(buddy.focus, id: \.self) { focus in
-                            Text(focus)
-                                .font(.caption)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(Color.blue.opacity(0.2))
-                                .foregroundColor(.blue)
-                                .cornerRadius(16)
-                        }
-                    }
                 }
                 .padding(.top, 4)
                 
@@ -153,31 +121,27 @@ struct BuddyMatchView: View {
         .cornerRadius(20)
         .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
     }
-    
+
     // MARK: - Action Buttons
     private var actionButtons: some View {
         HStack(spacing: 60) {
-            // Dislike/Pass Button
             Button(action: passBuddy) {
                 ZStack {
                     Circle()
                         .fill(Color.red.opacity(0.1))
                         .frame(width: 70, height: 70)
-                    
                     Image(systemName: "xmark")
                         .font(.title)
                         .fontWeight(.bold)
                         .foregroundColor(.red)
                 }
             }
-            
-            // Match/Like Button
+
             Button(action: likeBuddy) {
                 ZStack {
                     Circle()
                         .fill(Color.purple)
                         .frame(width: 70, height: 70)
-                    
                     Image(systemName: "heart.fill")
                         .font(.title)
                         .foregroundColor(.white)
@@ -186,7 +150,7 @@ struct BuddyMatchView: View {
         }
         .padding(.bottom, 10)
     }
-    
+
     // MARK: - No Buddies View
     private var noBuddiesView: some View {
         VStack(spacing: 20) {
@@ -202,11 +166,10 @@ struct BuddyMatchView: View {
                 .font(.body)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
-                    }
+        }
         .padding()
     }
 
-    
     // MARK: - Match Animation Overlay
     private var matchAnimationOverlay: some View {
         Group {
@@ -250,7 +213,7 @@ struct BuddyMatchView: View {
             }
         }
     }
-    
+
     // MARK: - Swipe Gesture
     private var swipeGesture: some Gesture {
         DragGesture()
@@ -259,54 +222,45 @@ struct BuddyMatchView: View {
             }
             .onEnded { value in
                 let swipeThreshold: CGFloat = 100
-                
                 if abs(value.translation.width) > swipeThreshold {
                     if value.translation.width > 0 {
-                        // Swiped right - Like
                         likeBuddy()
                     } else {
-                        // Swiped left - Pass
                         passBuddy()
                     }
                 } else {
-                    // Return to center
                     withAnimation(.spring()) {
                         offset = .zero
                     }
                 }
             }
     }
-    
+
     // MARK: - Action Methods
     private func likeBuddy() {
         guard currentBuddyIndex < buddyManager.availableBuddies.count else { return }
-        
         withAnimation(.easeOut(duration: 0.3)) {
             offset = CGSize(width: 500, height: 0)
         }
-        
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             let buddy = buddyManager.availableBuddies[currentBuddyIndex]
             buddyManager.matchWithBuddy(buddy)
-            
             withAnimation {
                 showMatchAnimation = true
             }
-            
             moveToNextBuddy()
         }
     }
-    
+
     private func passBuddy() {
         withAnimation(.easeOut(duration: 0.3)) {
             offset = CGSize(width: -500, height: 0)
         }
-        
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             moveToNextBuddy()
         }
     }
-    
+
     private func moveToNextBuddy() {
         offset = .zero
         currentBuddyIndex += 1
@@ -325,21 +279,14 @@ struct MatchedBuddiesView: View {
                         Circle()
                             .fill(Color.purple)
                             .frame(width: 50, height: 50)
-                        
                         Image(systemName: "person.fill")
                             .foregroundColor(.white)
                     }
-                    
                     VStack(alignment: .leading, spacing: 4) {
                         Text(buddy.name)
                             .font(.headline)
-                        Text(buddy.focus.joined(separator: ", "))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
                     }
-                    
                     Spacer()
-                    
                     Image(systemName: "chevron.right")
                         .foregroundColor(.gray)
                         .font(.caption)
@@ -352,7 +299,11 @@ struct MatchedBuddiesView: View {
     }
 }
 
+// MARK: - Preview
 #Preview {
-    BuddyMatchView()
-        .environmentObject(BuddyManager())
+
+    BuddyMatchView(
+        buddyManager: BuddyManager(),
+        firebaseManager: FirebaseManager()
+    )
 }

@@ -129,6 +129,37 @@
 			path = TESTS;
 			sourceTree = "<group>";
 		};
+		D52B0C352E9F7B2600418BD2 /* View */ = {
+			isa = PBXGroup;
+			children = (
+				D5B0D5432E9D1F0400FCC1FE /* ProfileView.swift */,
+				E717FDC02E5EE5DC00CD83E9 /* AddWorkoutView.swift */,
+				E717FDB62E5EE3D300CD83E9 /* HomeView.swift */,
+				E74BF56F2E9A951000865921 /* WorkoutTrackerView.swift */,
+				E74BF5662E9A951000865921 /* SplashScreenView.swift */,
+				E74BF5712E9A951000865921 /* LoginView.swift */,
+				E717FDC42E5EE61F00CD83E9 /* CommunityChallengeView.swift */,
+				E717FDBC2E5EE58A00CD83E9 /* AchievementsView.swift */,
+				E717FDC22E5EE5FF00CD83E9 /* BuddyMatchView.swift */,
+			);
+			path = View;
+			sourceTree = "<group>";
+		};
+		D52B0C362E9F7BC900418BD2 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				E717FDBE2E5EE5AD00CD83E9 /* ActivityGraphLayout.swift */,
+				E717FD902E5EDFF300CD83E9 /* Assets.xcassets */,
+				E717FDB82E5EE51200CD83E9 /* DataManagers.swift */,
+				E74BF5682E9A951000865921 /* FirebaseManager.swift */,
+				D5CF05A32E9E5B30001F8E5C /* SwiftDataManager.swift */,
+				D5CF05A52E9E5B37001F8E5C /* SwiftDataModels.swift */,
+				E717FD932E5EDFF300CD83E9 /* Preview Assets.xcassets */,
+				D5B0D53F2E9CC2B600FCC1FE /* GoogleService-Info.plist */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
 		D5B0D5202E9C8E9400FCC1FE /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -172,17 +203,10 @@
 		E717FD8B2E5EDFF200CD83E9 /* FitTrack pro IOS application */ = {
 			isa = PBXGroup;
 			children = (
-				E717FDBE2E5EE5AD00CD83E9 /* ActivityGraphLayout.swift */,
-				E717FD902E5EDFF300CD83E9 /* Assets.xcassets */,
-				E717FDB82E5EE51200CD83E9 /* DataManagers.swift */,
-				E74BF5682E9A951000865921 /* FirebaseManager.swift */,
-				E717FD8C2E5EDFF200CD83E9 /* FitTrack_pro_IOS_applicationApp.swift */,
-				D5CF05A32E9E5B30001F8E5C /* SwiftDataManager.swift */,
-				D5CF05A52E9E5B37001F8E5C /* SwiftDataModels.swift */,
+				D52B0C362E9F7BC900418BD2 /* Components */,
+				D52B0C352E9F7B2600418BD2 /* View */,
 				D5CF059F2E9E273B001F8E5C /* Model */,
 				E717FD922E5EDFF300CD83E9 /* Preview Content */,
-				E717FD932E5EDFF300CD83E9 /* Preview Assets.xcassets */,
-				D5B0D53F2E9CC2B600FCC1FE /* GoogleService-Info.plist */,
 			);
 			path = "FitTrack pro IOS application";
 			sourceTree = "<group>";
@@ -190,16 +214,8 @@
 		E717FD922E5EDFF300CD83E9 /* Preview Content */ = {
 			isa = PBXGroup;
 			children = (
-				D5B0D5432E9D1F0400FCC1FE /* ProfileView.swift */,
-				E717FDC02E5EE5DC00CD83E9 /* AddWorkoutView.swift */,
-				E717FDB62E5EE3D300CD83E9 /* HomeView.swift */,
-				E74BF56F2E9A951000865921 /* WorkoutTrackerView.swift */,
-				E74BF5662E9A951000865921 /* SplashScreenView.swift */,
+				E717FD8C2E5EDFF200CD83E9 /* FitTrack_pro_IOS_applicationApp.swift */,
 				E717FD8E2E5EDFF200CD83E9 /* ContentView.swift */,
-				E74BF5712E9A951000865921 /* LoginView.swift */,
-				E717FDC42E5EE61F00CD83E9 /* CommunityChallengeView.swift */,
-				E717FDBC2E5EE58A00CD83E9 /* AchievementsView.swift */,
-				E717FDC22E5EE5FF00CD83E9 /* BuddyMatchView.swift */,
 				D52B0C342E9F76A800418BD2 /* TESTS */,
 			);
 			path = "Preview Content";
