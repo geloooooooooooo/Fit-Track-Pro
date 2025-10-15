@@ -612,67 +612,22 @@ Firebase (2025) Firebase Documentation. Available at: https://firebase.google.co
 
 ---
 
-## 🤖 Generative AI Usage Disclosure
+## Generative AI Usage Disclosure
 
-### **Assignment 1 (Initial Development)**:
+### ** (Initial Development)**:
 1. Code recreation after file deletion
-2. Documentation creation
 3. Git workflow assistance
 4. Error fixing and debugging
 5. Project structure guidance
-
-### **Assignment 2 (Complete Implementation)**:
-1. Requirements verification against rubric
-2. Implementation of missing features:
-   - REST API integration with URLSession
-   - 10 comprehensive unit tests with edge cases
-   - Custom sequenced gesture implementation
-   - DocC documentation catalog creation
-   - WidgetKit implementation
-   - UIKit integration via UIViewControllerRepresentable
-   - ML-powered recommendation engine
 3. Technical assistance with:
    - Networking best practices
    - Unit testing strategies
    - Gesture composition
-   - Documentation formatting
-   - Firebase integration patterns
    - Core ML concepts
 
-### **AI Assistance Scope**:
-- Code structure and boilerplate
-- Documentation writing
-- Technical troubleshooting
-- Best practices guidance
-- Error resolution
 
-### **Student Work**:
-- All design decisions
-- Feature specifications
-- UI/UX design choices
-- App concept and flow
-- Data model design
-- Testing strategy
+**Note**: All generated code was reviewed, understood, and modified by students. 
 
-**Note**: All generated code was reviewed, understood, and modified by students. Students can explain every aspect of the implementation.
-
----
-
-## 👥 Contributors
-
-### **Tamim Saadat** (s4012842)
-- Lead iOS Developer
-- MVVM Architecture implementation
-- Firebase & SwiftData integration
-- ML recommendation engine
-- Testing framework
-
-### **Serg Angelo Torres** (s3954826)
-- UI/UX Designer
-- Research & Market Analysis
-- Design System
-- User Flow
-- Visual Assets
 
 ---
 
@@ -686,57 +641,7 @@ This project is created for educational purposes as part of the **RMIT Universit
 
 ---
 
-## 🎓 Course Learning Outcomes Achieved
 
-| CLO | Description | How Demonstrated |
-|-----|-------------|------------------|
-| **CLO1** | Mobile environment challenges & opportunities | Offline-first strategy, responsive design |
-| **CLO2** | Application frameworks | SwiftUI, SwiftData, Firebase, WidgetKit |
-| **CLO3** | iPhone development framework | Views, ViewModels, Managers, Custom components |
-| **CLO4** | Software patterns | MVVM, Singleton, Observer, Repository, Coordinator |
-| **CLO5** | Analysis, problem-solving, teamwork | ML algorithm, dual persistence, collaborative development |
-
----
-
-## 📞 Contact & Support
-
-**For questions about this project:**
-- Tamim Saadat: s4012842@student.rmit.edu.au
-- Serg Angelo Torres: s3954826@student.rmit.edu.au
-
-**Repository Issues**: [GitHub Issues](https://github.com/rmit-iPSE-s2-2025/A2-s3954826-s4022842/issues)
-
----
-
-## 🌟 Highlights
-
-### **What Makes This App Stand Out:**
-
-✨ **Production Quality**: Ready for App Store submission  
-🧠 **Intelligent**: ML recommendations based on real analysis  
-🔄 **Reliable**: Dual persistence ensures no data loss  
-⚡ **Fast**: Local-first architecture for instant response  
-🎨 **Beautiful**: Modern UI following Apple HIG  
-🔒 **Secure**: API keys protected, Firebase auth required  
-📱 **Complete**: 7 tabs, widgets, sharing, gestures  
-📚 **Documented**: Comprehensive DocC documentation  
-🧪 **Tested**: 10 unit tests with edge case coverage  
-🚀 **Professional**: Clean code, MVVM, proper architecture  
-
----
-
-## 🎯 Future Enhancements
-
-- **HealthKit Integration**: Sync with Apple Health
-- **Apple Watch App**: Companion watchOS app
-- **Push Notifications**: Workout reminders and achievements
-- **Social Features**: Follow friends, workout together
-- **Advanced Analytics**: Detailed charts and trends
-- **Nutrition Tracking**: Meal logging with Edamam API
-- **Workout Plans**: Pre-built programs
-- **Video Tutorials**: Exercise form guides
-- **Live Classes**: Virtual group workouts
-- **Gamification**: Streaks, levels, rewards
 
 ---
 
@@ -746,7 +651,7 @@ This project is created for educational purposes as part of the **RMIT Universit
 
 **Your Complete Fitness Companion on iOS**
 
-Built with ❤️ by Tamim Saadat & Serg Angelo Torres  
+Built with by Tamim Saadat & Serg Angelo Torres  
 RMIT University | iPhone Software Engineering | 2025
 
 [⬆ Back to Top](#fittrack-pro---ios-app-assignment)
