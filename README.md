@@ -614,7 +614,7 @@ Firebase (2025) Firebase Documentation. Available at: https://firebase.google.co
 
 ## Generative AI Usage Disclosure
 
-### ** (Initial Development)**:
+### **Initial Development**:
 1. Code recreation after file deletion
 3. Git workflow assistance
 4. Error fixing and debugging
