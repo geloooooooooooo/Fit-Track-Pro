@@ -490,30 +490,38 @@ class FirebaseManager: ObservableObject {
     // MARK: - Buddy Operations
     
     func fetchBuddiesFromFirestore(completion: @escaping ([Buddy]) -> Void) {
-        db.collection("users").getDocuments { snapshot, error in
+        let usersRef = db.collection("users")
+        usersRef.getDocuments { snapshot, error in
+            guard let docs = snapshot?.documents else {
+                completion([])
+                return
+            }
+
             var buddies: [Buddy] = []
             let group = DispatchGroup()
-            
-            for doc in snapshot?.documents ?? [] {
+
+            for doc in docs {
                 group.enter()
-                self.db.collection("users")
-                    .document(doc.documentID)
-                    .collection("profile")
-                    .document("info")
+                usersRef.document(doc.documentID)
+                    .collection("profile").document("info")
                     .getDocument { profileDoc, error in
-                        if let data = profileDoc?.data() {
-                            // extract name/location/etc from data here
-                            // create Buddy, append to buddies
+                        if let data = profileDoc?.data(),
+                            let name = data["name"] as? String,
+                            let location = data["location"] as? String {
+                            let bio = data["bio"] as? String ?? ""
+                            let id = UUID(uuidString: doc.documentID) ?? UUID()
+                            buddies.append(Buddy(id: id, name: name, location: location, bio: bio))
                         }
                         group.leave()
                     }
             }
-            
+
             group.notify(queue: .main) {
                 completion(buddies)
             }
         }
     }
+
 
 
     private func parseBuddy(from document: QueryDocumentSnapshot) -> Buddy? {
@@ -522,19 +530,14 @@ class FirebaseManager: ObservableObject {
         let name = data["name"] as? String ?? "Unknown"
         let location = data["location"] as? String ?? "Unknown"
         let bio = data["bio"] as? String ?? ""
-        let profileImage = data["profileImage"] as? String
-        let isMatched = data["isMatched"] as? Bool ?? false
-        let matchedDate: Date? = (data["matchedDate"] as? Timestamp)?.dateValue()
 
         return Buddy(
             id: id,
             name: name,
             location: location,
-            bio: bio,
-            profileImage: profileImage,
-            isMatched: isMatched,
-            matchedDate: matchedDate
+            bio: bio
         )
+
     }
 
 

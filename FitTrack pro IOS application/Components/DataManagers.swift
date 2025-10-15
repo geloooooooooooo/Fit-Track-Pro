@@ -116,7 +116,7 @@ class BuddyManager: ObservableObject {
 
     func matchWithBuddy(_ buddy: Buddy) {
         if let index = availableBuddies.firstIndex(where: { $0.id == buddy.id }) {
-            let matchedBuddy = availableBuddies[index].withMatched(true)
+            let matchedBuddy = availableBuddies[index].isMatched(true)
             matchedBuddies.append(matchedBuddy)
             availableBuddies.remove(at: index)
         }
@@ -124,10 +124,11 @@ class BuddyManager: ObservableObject {
 
     func loadSampleBuddies() {
         availableBuddies = [
-            Buddy(name: "Jane Doe", location: "Melbourne", bio: "Looking for morning workout buddies!"),
-            Buddy(name: "Mike Johnson", location: "Sydney", bio: "Fitness enthusiast seeking motivated partners"),
-            Buddy(name: "Sarah Wilson", location: "Brisbane", bio: "Yoga instructor looking for workout companions")
+            Buddy(name: "Jane Doe", location: "Melbourne"),
+            Buddy(name: "Mike Johnson", location: "Sydney"),
+            Buddy(name: "Sarah Wilson", location: "Brisbane")
         ]
+
     }
 }
 

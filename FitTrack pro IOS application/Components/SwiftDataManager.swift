@@ -211,7 +211,7 @@ class SwiftDataManager: ObservableObject {
         do {
             let results = try modelContext.fetch(descriptor)
             if let existingBuddy = results.first {
-                existingBuddy.isMatched = buddy.isMatched
+                existingBuddy.isMatched = true
                 existingBuddy.lastUpdated = Date()
                 saveContext()
             }

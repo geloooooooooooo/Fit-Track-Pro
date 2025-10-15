@@ -253,9 +253,6 @@ class SwiftDataBuddy {
             name: name,
             location: location,
             bio: bio,
-            profileImage: profileImage,
-            isMatched: isMatched,
-            matchedDate: lastUpdated
         )
     }
 
@@ -263,10 +260,8 @@ class SwiftDataBuddy {
     static func fromBuddy(_ buddy: Buddy) -> SwiftDataBuddy {
         SwiftDataBuddy(
             name: buddy.name,
-            profileImage: buddy.profileImage,
             location: buddy.location,
-            bio: buddy.bio,
-            isMatched: buddy.isMatched
+            bio: buddy.bio
         )
     }
 }

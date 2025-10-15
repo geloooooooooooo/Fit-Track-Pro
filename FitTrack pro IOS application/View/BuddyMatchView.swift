@@ -8,7 +8,7 @@ struct BuddyMatchView: View {
     @State private var isLoading = true
     @State private var errorMessage: String? = nil
 
-    var firebaseManager: FirebaseManager // Make sure to inject this from the parent view
+    var firebaseManager: FirebaseManager
 
     var body: some View {
         NavigationView {
@@ -31,7 +31,7 @@ struct BuddyMatchView: View {
             }
             .navigationTitle("Find a Buddy")
             .onAppear {
-                loadBuddies()
+                buddyManager.loadSampleBuddies()
             }
             .overlay(matchAnimationOverlay)
         }
@@ -44,7 +44,6 @@ struct BuddyMatchView: View {
         buddyManager.fetchBuddies(firebaseManager: firebaseManager) {
             DispatchQueue.main.async {
                 isLoading = false
-                // errorMessage is managed if you use Result-based fetch
             }
         }
     }
@@ -73,54 +72,37 @@ struct BuddyMatchView: View {
 
     // MARK: - Buddy Profile Card
     private func buddyProfileCard(buddy: Buddy) -> some View {
-        VStack(spacing: 20) {
-            ZStack {
-                Circle()
-                    .fill(LinearGradient(
-                        gradient: Gradient(colors: [Color.blue.opacity(0.3), Color.blue.opacity(0.1)]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
-                    .frame(width: 200, height: 200)
-                
-                Circle()
-                    .fill(Color.blue)
-                    .frame(width: 150, height: 150)
-                
-                Image(systemName: (buddy.profileImage?.isEmpty ?? true) ? "person.fill" : (buddy.profileImage ?? "person.fill"))
-                    .font(.system(size: 80))
-                    .foregroundColor(.white)
-            }
-            .padding(.top, 30)
-            
-            VStack(spacing: 12) {
-                Text(buddy.name)
-                    .font(.title2)
-                    .fontWeight(.bold)
-                
-                HStack {
-                    Image(systemName: "location.fill")
-                        .foregroundColor(.gray)
-                        .font(.caption)
-                    Text(buddy.location)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                }
-                .padding(.top, 4)
-                
-                Text(buddy.bio)
-                    .font(.body)
+        VStack(spacing: 32) {
+            Circle()
+                .fill(Color.blue)
+                .frame(width: 120, height: 120)
+                .overlay(
+                    Text(String(buddy.name.prefix(1)))
+                        .font(.largeTitle)
+                        .foregroundColor(.white)
+                )
+                .padding(.top, 32)
+
+            Text(buddy.name)
+                .font(.title)
+                .fontWeight(.bold)
+                .foregroundColor(.primary)
+
+            HStack {
+                Image(systemName: "location.fill")
+                    .foregroundColor(.gray)
+                Text(buddy.location)
+                    .font(.subheadline)
                     .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 8)
             }
+            Spacer()
         }
-        .frame(width: 340, height: 500)
+        .frame(width: 320, height: 380)
         .background(Color.white)
-        .cornerRadius(20)
-        .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
+        .cornerRadius(18)
+        .shadow(color: .black.opacity(0.07), radius: 9, x: 0, y: 4)
     }
+
 
     // MARK: - Action Buttons
     private var actionButtons: some View {
