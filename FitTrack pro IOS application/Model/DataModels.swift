@@ -3,6 +3,7 @@
 //  FitTrack pro IOS application
 //
 //  Created by Tamim on 8/27/25.
+//  Modified by Serg
 //
 
 import Foundation
@@ -57,27 +58,35 @@ struct Exercise: Identifiable, Codable {
 }
 
 // MARK: - Buddy Data Models
-struct Buddy: Identifiable, Codable {
+struct Buddy: Identifiable {
     let id: UUID
-    var name: String
-    var profileImage: String // SF Symbol name or URL
-    var distance: Double // in kilometers
-    var focus: [String] // e.g., ["Cardio", "Core"]
-    var bio: String
-    var isMatched: Bool
-    var matchedDate: Date?
-    
-    init(id: UUID = UUID(), name: String, profileImage: String, distance: Double, focus: [String], bio: String, isMatched: Bool = false, matchedDate: Date? = nil) {
+    let name: String
+    let location: String
+    let bio: String
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        location: String,
+        bio: String = ""
+    ) {
         self.id = id
         self.name = name
-        self.profileImage = profileImage
-        self.distance = distance
-        self.focus = focus
+        self.location = location
         self.bio = bio
-        self.isMatched = isMatched
-        self.matchedDate = matchedDate
+    }
+
+    func isMatched(_ matched: Bool) -> Buddy {
+        Buddy(
+            id: id,
+            name: name,
+            location: location,
+            bio: bio
+        )
     }
 }
+
+
 
 // MARK: - Buddy Request
 struct BuddyRequest: Identifiable, Codable {

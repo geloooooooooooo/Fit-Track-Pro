@@ -14,7 +14,11 @@ struct ContentView: View {
     @EnvironmentObject var buddyManager: BuddyManager
     @EnvironmentObject var challengeManager: ChallengeManager
     @EnvironmentObject var achievementManager: AchievementManager
+    
+    @Environment(\.modelContext) private var modelContext
+
     @State private var showSplash = true
+    
     
 
 
@@ -81,7 +85,11 @@ struct ContentView: View {
                 }
             
             // MARK: - Buddy Match Tab
-            BuddyMatchView()
+            BuddyMatchView(
+                buddyManager: buddyManager,
+                firebaseManager: firebaseManager
+            )
+
                 .environmentObject(buddyManager)
                 .tabItem {
                     Image(systemName: "person.2.fill")

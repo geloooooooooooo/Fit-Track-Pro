@@ -3,6 +3,7 @@
 //  FitTrack pro IOS application
 //
 //  Created by Tamim on 8/27/25.
+//  Modified by Serg
 //
 
 import Foundation
@@ -10,6 +11,7 @@ import Firebase
 import FirebaseCore
 import FirebaseFirestore
 import FirebaseAuth
+import SwiftData
 
 /**
  * Firebase Manager
@@ -24,7 +26,11 @@ class FirebaseManager: ObservableObject {
     @Published var isAuthenticated = false
     @Published var currentUser: User?
     
+    /// Initialize Authentication Listener
+    ///
     /// Force logs out on app launch (only during for development)
+    /// Added error handling for testing
+ 
     init() {
         setupAuthListener()
         
@@ -36,9 +42,26 @@ class FirebaseManager: ObservableObject {
         }
     }
     
+    
+    
     deinit {
         if let listener = authStateListener {
             Auth.auth().removeStateDidChangeListener(listener)
+        }
+    }
+    
+    //MARK: - Cache data to SwiftData
+    func cacheWorkoutsLocally(_ workouts: [Workout], modelContext: ModelContext) {
+        for workout in workouts {
+            let cachedWorkout = SwiftDataWorkout.fromWorkout(workout)
+            modelContext.insert(cachedWorkout)
+        }
+        
+        do {
+            try modelContext.save()
+            print("Workouts saved to local cache.")
+        } catch {
+            print("Failed to save to cache: \(error)")
         }
     }
     
@@ -54,6 +77,7 @@ class FirebaseManager: ObservableObject {
         }
     }
     
+    /// Anonymous Logging
     func signInAnonymously() {
         Auth.auth().signInAnonymously { [weak self] result, error in
             if let error = error {
@@ -80,6 +104,7 @@ class FirebaseManager: ObservableObject {
                 } else {
                     print("User created successfully: \(result?.user.uid ?? "unknown")")
                     completion(true, nil)
+                    self?.fetchCurrentUserProfile()
                 }
             }
         }
@@ -99,6 +124,7 @@ class FirebaseManager: ObservableObject {
                 } else {
                     print("Sign-in successful: \(result?.user.uid ?? "unknown")")
                     completion(true, nil)
+                    self?.fetchCurrentUserProfile()
                 }
             }
         }
@@ -301,10 +327,6 @@ class FirebaseManager: ObservableObject {
 
     
 
-
-    
-    // MARK: - User Profile Operations
-    
     // MARK: - User Profile Operations
     func saveUserProfile(_ profile: 	UserProfile) {
         guard let userId = currentUser?.uid else {
@@ -373,6 +395,47 @@ class FirebaseManager: ObservableObject {
                 completion(profile)
             }
     }
+    
+    @Published var currentUserProfile: UserProfile? = nil
+
+    func fetchCurrentUserProfile() {
+        guard let userId = currentUser?.uid else {
+            currentUserProfile = nil
+            return
+        }
+        db.collection("users").document(userId)
+            .collection("profile")
+            .document("info")
+            .getDocument { document, error in
+                if let error = error {
+                    print("Failed to fetch user profile: \(error)")
+                    self.currentUserProfile = nil
+                    return
+                }
+                guard let document = document, document.exists,
+                      let data = document.data() else {
+                    self.currentUserProfile = nil
+                    return
+                }
+                
+                let profile = UserProfile(
+                    id: UUID(uuidString: document.documentID) ?? UUID(),
+                    userId: data["userId"] as? String ?? "",
+                    name: data["name"] as? String ?? "",
+                    email: data["email"] as? String ?? "",
+                    location: data["location"] as? String ?? "",
+                    bio: data["bio"] as? String ?? "",
+                    profileImageURL: data["profileImageURL"] as? String,
+                    fitnessGoals: data["fitnessGoals"] as? [String] ?? [],
+                    createdDate: (data["createdDate"] as? Timestamp)?.dateValue() ?? Date(),
+                    lastUpdated: (data["lastUpdated"] as? Timestamp)?.dateValue() ?? Date()
+                )
+                DispatchQueue.main.async {
+                    self.currentUserProfile = profile
+                }
+            }
+    }
+
 
     // MARK: - Achievement Operations
     
@@ -426,53 +489,58 @@ class FirebaseManager: ObservableObject {
     
     // MARK: - Buddy Operations
     
-    func saveBuddy(_ buddy: Buddy) {
-        guard isAuthenticated else { return }
-        
-        let buddyData: [String: Any] = [
-            "id": buddy.id.uuidString,
-            "name": buddy.name,
-            "profileImage": buddy.profileImage,
-            "distance": buddy.distance,
-            "focus": buddy.focus,
-            "bio": buddy.bio,
-            "isMatched": buddy.isMatched,
-            "lastUpdated": Date()
-        ]
-        
-        db.collection("buddies").document(buddy.id.uuidString).setData(buddyData) { error in
-            if let error = error {
-                print("Error saving buddy to Firebase: \(error)")
-            } else {
-                print("Buddy saved to Firebase successfully")
+    func fetchBuddiesFromFirestore(completion: @escaping ([Buddy]) -> Void) {
+        let usersRef = db.collection("users")
+        usersRef.getDocuments { snapshot, error in
+            guard let docs = snapshot?.documents else {
+                completion([])
+                return
             }
-        }
-    }
-    
-    func fetchBuddies(completion: @escaping ([Buddy]) -> Void) {
-        guard isAuthenticated else { 
-            completion([])
-            return 
-        }
-        
-        db.collection("buddies")
-            .order(by: "distance", descending: false)
-            .getDocuments { snapshot, error in
-                if let error = error {
-                    print("Error fetching buddies from Firebase: \(error)")
-                    completion([])
-                    return
-                }
-                
-                var buddies: [Buddy] = []
-                for document in snapshot?.documents ?? [] {
-                    if let buddy = self.parseBuddy(from: document) {
-                        buddies.append(buddy)
+
+            var buddies: [Buddy] = []
+            let group = DispatchGroup()
+
+            for doc in docs {
+                group.enter()
+                usersRef.document(doc.documentID)
+                    .collection("profile").document("info")
+                    .getDocument { profileDoc, error in
+                        if let data = profileDoc?.data(),
+                            let name = data["name"] as? String,
+                            let location = data["location"] as? String {
+                            let bio = data["bio"] as? String ?? ""
+                            let id = UUID(uuidString: doc.documentID) ?? UUID()
+                            buddies.append(Buddy(id: id, name: name, location: location, bio: bio))
+                        }
+                        group.leave()
                     }
-                }
+            }
+
+            group.notify(queue: .main) {
                 completion(buddies)
             }
+        }
     }
+
+
+
+    private func parseBuddy(from document: QueryDocumentSnapshot) -> Buddy? {
+        let data = document.data()
+        let id = UUID(uuidString: document.documentID) ?? UUID()
+        let name = data["name"] as? String ?? "Unknown"
+        let location = data["location"] as? String ?? "Unknown"
+        let bio = data["bio"] as? String ?? ""
+
+        return Buddy(
+            id: id,
+            name: name,
+            location: location,
+            bio: bio
+        )
+
+    }
+
+
     
     // MARK: - Challenge Operations
     
@@ -615,29 +683,8 @@ class FirebaseManager: ObservableObject {
         )
     }
     
-    private func parseBuddy(from document: QueryDocumentSnapshot) -> Buddy? {
-        let data = document.data()
-        
-        guard let idString = data["id"] as? String,
-              let id = UUID(uuidString: idString),
-              let name = data["name"] as? String,
-              let profileImage = data["profileImage"] as? String,
-              let distance = data["distance"] as? Double,
-              let focus = data["focus"] as? [String],
-              let bio = data["bio"] as? String,
-              let isMatched = data["isMatched"] as? Bool else {
-            return nil
-        }
-        
-        return Buddy(
-            name: name,
-            profileImage: profileImage,
-            distance: distance,
-            focus: focus,
-            bio: bio,
-            isMatched: isMatched
-        )
-    }
+
+
     
     private func parseChallenge(from document: QueryDocumentSnapshot) -> Challenge? {
         let data = document.data()
@@ -668,4 +715,12 @@ class FirebaseManager: ObservableObject {
             isActive: isActive
         )
     }
+    
+    
+    
+
+    
+    
+    
+    
 }

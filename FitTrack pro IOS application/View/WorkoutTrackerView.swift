@@ -3,6 +3,7 @@
 //  FitTrack pro IOS application
 //
 //  Created by Tamim on 8/27/25.
+//  Modified by Serg
 //
 
 import SwiftUI
@@ -18,6 +19,8 @@ import SwiftUI
  */
 struct WorkoutTrackerView: View {
     @EnvironmentObject var workoutManager: WorkoutManager
+    @Environment(\.modelContext) private var modelContext
+
     @State private var showingAddWorkout = false
     
     var body: some View {
@@ -98,6 +101,12 @@ struct WorkoutTrackerView: View {
     }
     
     // MARK: - Latest Activity Section
+    /// Displays recent workout added
+    ///
+    ///```swift
+    ///.sorted(by: {$0.date > $1.date})
+    ///```
+    /// Sorts workout to displays New Workouts -> Old Workouts
     private var latestActivitySection: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
@@ -115,7 +124,9 @@ struct WorkoutTrackerView: View {
             }
             
             LazyVStack(spacing: 12) {
-                ForEach(workoutManager.workouts.prefix(6)) { workout in
+                ForEach(workoutManager.workouts
+                    .sorted(by: {$0.date > $1.date})
+                    .prefix(6)) { workout in
                     WorkoutCardView(workout: workout)
                 }
             }
@@ -127,12 +138,9 @@ struct WorkoutTrackerView: View {
     }
 }
 
-/**
- * Workout Card View
- *
- * Displays individual workout information in a card format with
- * workout type, calories, duration, and date.
- */
+
+// Mark: Workout Card View
+/// Displays individual workout information in a card format with
 struct WorkoutCardView: View {
     let workout: Workout
     

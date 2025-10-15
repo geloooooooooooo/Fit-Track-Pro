@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import FirebaseFirestore
 
 // MARK: - Workout Manager
 class WorkoutManager: ObservableObject {
@@ -101,31 +102,38 @@ class WorkoutManager: ObservableObject {
 
 
 // MARK: - Buddy Manager
+
 class BuddyManager: ObservableObject {
     @Published var availableBuddies: [Buddy] = []
     @Published var matchedBuddies: [Buddy] = []
-    
-    init() {
-        loadSampleBuddies()
+
+    func fetchBuddies(firebaseManager: FirebaseManager, completion: @escaping () -> Void) {
+        firebaseManager.fetchBuddiesFromFirestore { buddies in
+            self.availableBuddies = buddies
+            completion()
+        }
     }
-    
+
     func matchWithBuddy(_ buddy: Buddy) {
         if let index = availableBuddies.firstIndex(where: { $0.id == buddy.id }) {
-            var matchedBuddy = availableBuddies[index]
-            matchedBuddy.isMatched = true
+            let matchedBuddy = availableBuddies[index].isMatched(true)
             matchedBuddies.append(matchedBuddy)
             availableBuddies.remove(at: index)
         }
     }
-    
+
     func loadSampleBuddies() {
         availableBuddies = [
-            Buddy(name: "Jane Doe", profileImage: "person.circle.fill", distance: 1.7, focus: ["Cardio", "Core"], bio: "Looking for morning workout buddies!"),
-            Buddy(name: "Mike Johnson", profileImage: "person.circle.fill", distance: 2.3, focus: ["Strength", "Cardio"], bio: "Fitness enthusiast seeking motivated partners"),
-            Buddy(name: "Sarah Wilson", profileImage: "person.circle.fill", distance: 0.8, focus: ["Yoga", "Core"], bio: "Yoga instructor looking for workout companions")
+            Buddy(name: "Jane Doe", location: "Melbourne"),
+            Buddy(name: "Mike Johnson", location: "Sydney"),
+            Buddy(name: "Sarah Wilson", location: "Brisbane")
         ]
+
     }
 }
+
+
+
 
 // MARK: - Challenge Manager
 class ChallengeManager: ObservableObject {

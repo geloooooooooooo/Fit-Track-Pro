@@ -5,6 +5,8 @@ struct HomeView: View {
     @EnvironmentObject var achievementManager: AchievementManager
     @EnvironmentObject var firebaseManager: FirebaseManager
     @StateObject private var homeViewModel: HomeViewModel
+    @Environment(\.modelContext) private var modelContext
+
 
     // Needed so we can pass environment objects after HomeView is created
     init() {
@@ -16,13 +18,15 @@ struct HomeView: View {
         )
     }
 
+    /// Layout display
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 20) {
                     headerSection
-                    weeklyActivityCard
+                    stepCard
                     statsCardsSection
+                    weeklyActivityCard
                     communitySection
                 }
                 .padding()
@@ -54,7 +58,8 @@ struct HomeView: View {
                 .foregroundColor(.primary)
                 .multilineTextAlignment(.leading)
 
-            Text("Welcome, Gelo")
+            Text("Welcome, \(firebaseManager.currentUserProfile?.name ?? "User")")
+
                 .font(.title3)
                 .foregroundColor(.secondary)
         }
@@ -76,14 +81,17 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Weekly Activity Card
+    // MARK: - Weekly Activity Graph
+    
+    /// Sample graph display of different workout type
+    ///
+    /// Graph image display ``ActivityGraphView`` is fetched from ``ActivityGraphLayout`` which is static at the moment and would develop it futher in the future
     private var weeklyActivityCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Weekly Activity")
                 .font(.headline)
                 .fontWeight(.semibold)
 
-            // Custom Activity Graph Layout
             ActivityGraphView()
                 .frame(height: 120)
         }
@@ -92,8 +100,66 @@ struct HomeView: View {
         .cornerRadius(12)
         .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
     }
+    
+    // MARK: - Weekly Activity
+    
+    /// Fetched weekly activities from ``WorkoutTrackerView`` data
+    ///
+    /// I have not renamed the var name to Weekly Activity since it doesnt really matter that much at the moment
+    private var stepCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Activities this Week")
+                .font(.headline)
+                .fontWeight(.semibold)
+            
+            HStack(spacing: 15) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Exercise Time")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text(workoutManager.weeklyStats.formattedDuration)
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .foregroundColor(.blue)
+                }
+                
+                Spacer()
+                
+                VStack(alignment: .center, spacing: 3) {
+                    Text("Calories Burned")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text("\(workoutManager.weeklyStats.totalCalories) kcal")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .foregroundColor(.orange)
+                    
+                }
+                
+                Spacer()
+                
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text("Workouts Done")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    Text("\(workoutManager.weeklyStats.workoutCount)")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .foregroundColor(.green)
+                }
+            }
+        }
+        .padding()
+        .background(Color.white)
+        .cornerRadius(12)
+        .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
+    }
 
     // MARK: - Stats Cards Section
+    
+    /// Displays number of likes, matches, and friend request
+    ///
+    /// Displays static data at the moment due to the complexity of data if its added at this stage
     private var statsCardsSection: some View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
@@ -141,43 +207,7 @@ struct HomeView: View {
                 .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
             }
 
-            // Today's Activity Card
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Activity (Today)")
-                    .font(.headline)
-                    .fontWeight(.semibold)
-                HStack(spacing: 20) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Calories Burned")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        Text("222")
-                            .font(.title)
-                            .fontWeight(.bold)
-                            .foregroundColor(.orange)
-                        Text("Kcal")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 4) {
-                        Text("Exercise Time")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        HStack(alignment: .bottom, spacing: 4) {
-                            Text("15")
-                                .font(.title)
-                                .fontWeight(.bold)
-                                .foregroundColor(.blue)
-                            Text("min")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        Image(systemName: "clock.fill")
-                            .foregroundColor(.blue)
-                    }
-                }
-            }
+            
             .padding()
             .background(Color.white)
             .cornerRadius(12)
@@ -186,6 +216,11 @@ struct HomeView: View {
     }
 
     // MARK: - Community Section
+    /// Displays community challenges that users can participate in or have participate/completed
+    ///
+    /// Static at the moment due to the complexity of implmentation and amount of data needs to be stored.
+    ///
+    /// Completed challenges awards medal which would be added to the achievement page
     private var communitySection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Community Highlights")
