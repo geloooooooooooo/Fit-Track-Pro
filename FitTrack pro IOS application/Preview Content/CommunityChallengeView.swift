@@ -19,6 +19,8 @@ import SwiftUI
  */
 struct CommunityChallengeView: View {
     @EnvironmentObject var challengeManager: ChallengeManager
+    @Environment(\.modelContext) private var modelContext
+
     @State private var selectedChallenge: Challenge?
     @State private var showingChallengeDetail = false
     

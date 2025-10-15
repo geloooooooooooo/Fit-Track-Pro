@@ -27,6 +27,12 @@ struct FitTrack_pro_IOSApp: App {
                 .environmentObject(achievementManager)
                 .environmentObject(buddyManager)
                 .environmentObject(challengeManager)
+                .modelContainer(for: [
+                    SwiftDataWorkout.self,
+                    SwiftDataExercise.self,
+                    SwiftDataUserProfile.self
+                ])
+                
         }
     }
 }

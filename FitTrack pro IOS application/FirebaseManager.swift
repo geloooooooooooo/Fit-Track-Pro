@@ -11,6 +11,7 @@ import Firebase
 import FirebaseCore
 import FirebaseFirestore
 import FirebaseAuth
+import SwiftData
 
 /**
  * Firebase Manager
@@ -41,9 +42,26 @@ class FirebaseManager: ObservableObject {
         }
     }
     
+    
+    
     deinit {
         if let listener = authStateListener {
             Auth.auth().removeStateDidChangeListener(listener)
+        }
+    }
+    
+    //MARK: - Cache data to SwiftData
+    func cacheWorkoutsLocally(_ workouts: [Workout], modelContext: ModelContext) {
+        for workout in workouts {
+            let cachedWorkout = SwiftDataWorkout.fromWorkout(workout)
+            modelContext.insert(cachedWorkout)
+        }
+        
+        do {
+            try modelContext.save()
+            print("Workouts saved to local cache.")
+        } catch {
+            print("Failed to save to cache: \(error)")
         }
     }
     
@@ -59,6 +77,7 @@ class FirebaseManager: ObservableObject {
         }
     }
     
+    /// Anonymous Logging
     func signInAnonymously() {
         Auth.auth().signInAnonymously { [weak self] result, error in
             if let error = error {
@@ -712,4 +731,12 @@ class FirebaseManager: ObservableObject {
             isActive: isActive
         )
     }
+    
+    
+    
+
+    
+    
+    
+    
 }

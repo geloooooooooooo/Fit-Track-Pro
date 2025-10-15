@@ -13,6 +13,8 @@ import SwiftUI
 struct AddWorkoutView: View {
     @EnvironmentObject var workoutManager: WorkoutManager
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+
     
     @State private var selectedWorkoutType: Workout.WorkoutType = .cardio
     @State private var duration: TimeInterval = 0

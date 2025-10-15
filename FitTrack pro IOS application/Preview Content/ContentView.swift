@@ -14,6 +14,8 @@ struct ContentView: View {
     @EnvironmentObject var buddyManager: BuddyManager
     @EnvironmentObject var challengeManager: ChallengeManager
     @EnvironmentObject var achievementManager: AchievementManager
+    @Environment(\.modelContext) private var modelContext
+
     @State private var showSplash = true
     
 

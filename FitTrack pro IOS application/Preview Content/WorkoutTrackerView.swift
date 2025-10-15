@@ -19,6 +19,8 @@ import SwiftUI
  */
 struct WorkoutTrackerView: View {
     @EnvironmentObject var workoutManager: WorkoutManager
+    @Environment(\.modelContext) private var modelContext
+
     @State private var showingAddWorkout = false
     
     var body: some View {

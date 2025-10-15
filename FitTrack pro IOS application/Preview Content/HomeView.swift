@@ -5,6 +5,8 @@ struct HomeView: View {
     @EnvironmentObject var achievementManager: AchievementManager
     @EnvironmentObject var firebaseManager: FirebaseManager
     @StateObject private var homeViewModel: HomeViewModel
+    @Environment(\.modelContext) private var modelContext
+
 
     // Needed so we can pass environment objects after HomeView is created
     init() {

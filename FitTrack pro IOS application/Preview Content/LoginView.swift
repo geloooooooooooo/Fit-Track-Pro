@@ -2,7 +2,7 @@
 //  LoginView.swift
 //  FitTrack pro IOS application
 //
-//  Created by Serg on 10/12/25.
+//  Created by Serg.
 //
 
 

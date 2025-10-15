@@ -26,7 +26,7 @@ struct ProfileView: View {
                     } else {
                         // MARK: - Profile Header
                         profileHeader
-                        
+                            
                         // MARK: - Profile Information Form
                         if isEditing {
                             profileEditForm
@@ -294,6 +294,7 @@ struct ProfileView: View {
         showingSaveSuccess = true
     }
 }
+
 
 // MARK: - Info Row Component
 struct InfoRow: View {
