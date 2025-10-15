@@ -32,6 +32,7 @@ struct BuddyMatchView: View {
             .navigationTitle("Find a Buddy")
             .onAppear {
                 buddyManager.loadSampleBuddies()
+                isLoading = false
             }
             .overlay(matchAnimationOverlay)
         }
