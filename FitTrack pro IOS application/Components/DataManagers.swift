@@ -126,7 +126,16 @@ class BuddyManager: ObservableObject {
         availableBuddies = [
             Buddy(name: "Jane Doe", location: "Melbourne"),
             Buddy(name: "Mike Johnson", location: "Sydney"),
-            Buddy(name: "Sarah Wilson", location: "Brisbane")
+            Buddy(name: "Sarah Wilson", location: "Brisbane"),
+            Buddy(name: "Allan Joe", location: "Melbourne"),
+            Buddy(name: "Mark Jimson", location: "Sydney"),
+            Buddy(name: "Shan William", location: "Brisbane"),
+            Buddy(name: "Alice Dohet", location: "Melbourne"),
+            Buddy(name: "Micky Johnson", location: "Sydney"),
+            Buddy(name: "Sarah Willy", location: "Brisbane"),
+            Buddy(name: "Jane Drew", location: "Melbourne"),
+            Buddy(name: "Mike John", location: "Sydney"),
+            Buddy(name: "Sarah Wilmont", location: "Brisbane")
         ]
 
     }
