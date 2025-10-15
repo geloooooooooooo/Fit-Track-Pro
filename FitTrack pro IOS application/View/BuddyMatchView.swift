@@ -30,6 +30,16 @@ struct BuddyMatchView: View {
                 }
             }
             .navigationTitle("Find a Buddy")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    NavigationLink(destination: MatchedBuddiesView()) {
+                        Image(systemName: "heart.fill")
+                            .imageScale(.large)
+                            .foregroundColor(.purple)
+                            .accessibilityLabel("View Matched Buddies")
+                    }
+                }
+            }
             .onAppear {
                 buddyManager.loadSampleBuddies()
                 isLoading = false
@@ -37,6 +47,7 @@ struct BuddyMatchView: View {
             .overlay(matchAnimationOverlay)
         }
         .environmentObject(buddyManager)
+
     }
 
     func loadBuddies() {
