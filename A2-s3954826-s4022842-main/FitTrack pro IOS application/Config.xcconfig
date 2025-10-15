@@ -1,0 +1,10 @@
+// Configuration file for API keys and secrets
+// This file should be added to .gitignore to keep keys secure
+
+// ZenQuotes API - Free motivational quotes API (no key required)
+ZENQUOTES_BASE_URL = https:/=/zenquotes.io/api
+
+// Nutrition API - Edamam (example - replace with your key)
+NUTRITION_API_KEY = YOUR_EDAMAM_API_KEY_HERE
+NUTRITION_API_ID = YOUR_EDAMAM_APP_ID_HERE
+
