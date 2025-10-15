@@ -1,0 +1,549 @@
+//
+//  FirebaseManager.swift
+//  FitTrack pro IOS application
+//
+//  Created by Tamim on 8/27/25.
+//
+
+import Foundation
+import FirebaseCore
+import FirebaseFirestore
+import FirebaseAuth
+
+/**
+ * Firebase Manager
+ * 
+ * Handles all cloud data operations using Firebase Firestore.
+ * Provides real-time synchronization and backup capabilities.
+ */
+class FirebaseManager: ObservableObject {
+    private let db = Firestore.firestore()
+    private var authStateListener: AuthStateDidChangeListenerHandle?
+    
+    @Published var isAuthenticated = false
+    @Published var currentUser: User?
+    
+    init() {
+        setupAuthListener()
+    }
+    
+    deinit {
+        if let listener = authStateListener {
+            Auth.auth().removeStateDidChangeListener(listener)
+        }
+    }
+    
+    // MARK: - Authentication
+    
+    private func setupAuthListener() {
+        authStateListener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+            DispatchQueue.main.async {
+                self?.isAuthenticated = user != nil
+                self?.currentUser = user
+            }
+        }
+    }
+    
+    func signInAnonymously() {
+        Auth.auth().signInAnonymously { [weak self] result, error in
+            if let error = error {
+                print("Anonymous sign-in failed: \(error)")
+            } else {
+                print("Anonymous sign-in successful")
+            }
+        }
+    }
+    
+    // MARK: - User Account Management
+    
+    func createUser(email: String, password: String, completion: @escaping (Bool, String?) -> Void) {
+        Auth.auth().createUser(withEmail: email, password: password) { [weak self] result, error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    print("User creation failed: \(error)")
+                    completion(false, error.localizedDescription)
+                } else {
+                    print("User created successfully: \(result?.user.uid ?? "unknown")")
+                    completion(true, nil)
+                }
+            }
+        }
+    }
+    
+    func signIn(email: String, password: String, completion: @escaping (Bool, String?) -> Void) {
+        Auth.auth().signIn(withEmail: email, password: password) { [weak self] result, error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    print("Sign-in failed: \(error)")
+                    completion(false, error.localizedDescription)
+                } else {
+                    print("Sign-in successful: \(result?.user.uid ?? "unknown")")
+                    completion(true, nil)
+                }
+            }
+        }
+    }
+    
+    func signOut() {
+        do {
+            try Auth.auth().signOut()
+            print("Sign-out successful")
+        } catch {
+            print("Sign-out failed: \(error)")
+        }
+    }
+    
+    func resetPassword(email: String, completion: @escaping (Bool, String?) -> Void) {
+        Auth.auth().sendPasswordReset(withEmail: email) { error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    print("Password reset failed: \(error)")
+                    completion(false, error.localizedDescription)
+                } else {
+                    print("Password reset email sent")
+                    completion(true, nil)
+                }
+            }
+        }
+    }
+    
+    
+    // MARK: - Workout Operations
+    
+    func saveWorkout(_ workout: Workout) {
+        print("🔐 Authentication status: \(isAuthenticated)")
+        print("👤 Current user: \(currentUser?.uid ?? "No user")")
+        guard isAuthenticated else { 
+            print("❌ Not authenticated, cannot save workout")
+            return 
+        }
+        
+        let workoutData: [String: Any] = [
+            "id": workout.id.uuidString,
+            "type": workout.type.rawValue,
+            "duration": workout.duration,
+            "caloriesBurned": workout.caloriesBurned,
+            "date": workout.date,
+            "notes": workout.notes,
+            "exercises": workout.exercises.map { exercise in
+                [
+                    "id": exercise.id.uuidString,
+                    "name": exercise.name,
+                    "sets": exercise.sets,
+                    "reps": exercise.reps,
+                    "weight": exercise.weight ?? 0,
+                    "duration": exercise.duration ?? 0
+                ]
+            },
+            "lastUpdated": Date()
+        ]
+        
+        db.collection("workouts").document(workout.id.uuidString).setData(workoutData) { error in
+            if let error = error {
+                print("Error saving workout to Firebase: \(error)")
+            } else {
+                print("Workout saved to Firebase successfully")
+            }
+        }
+    }
+    
+    func fetchWorkouts(completion: @escaping ([Workout]) -> Void) {
+        guard isAuthenticated else { 
+            completion([])
+            return 
+        }
+        
+        db.collection("workouts")
+            .order(by: "date", descending: true)
+            .getDocuments { snapshot, error in
+                if let error = error {
+                    print("Error fetching workouts from Firebase: \(error)")
+                    completion([])
+                    return
+                }
+                
+                var workouts: [Workout] = []
+                for document in snapshot?.documents ?? [] {
+                    if let workout = self.parseWorkout(from: document) {
+                        workouts.append(workout)
+                    }
+                }
+                completion(workouts)
+            }
+    }
+    
+    func deleteWorkout(_ workout: Workout) {
+        guard isAuthenticated else { return }
+        
+        db.collection("workouts").document(workout.id.uuidString).delete { error in
+            if let error = error {
+                print("Error deleting workout from Firebase: \(error)")
+            } else {
+                print("Workout deleted from Firebase successfully")
+            }
+        }
+    }
+    
+    // MARK: - User Profile Operations
+    
+    func saveUserProfile(_ profile: UserProfile) {
+        guard isAuthenticated else { return }
+        
+        let profileData: [String: Any] = [
+            "name": profile.name,
+            "email": profile.email,
+            "fitnessGoals": profile.fitnessGoals,
+            "currentWeight": profile.currentWeight,
+            "targetWeight": profile.targetWeight ?? 0,
+            "height": profile.height,
+            "age": profile.age,
+            "activityLevel": profile.activityLevel.rawValue,
+            "lastUpdated": Date()
+        ]
+        
+        db.collection("userProfiles").document("current").setData(profileData) { error in
+            if let error = error {
+                print("Error saving user profile to Firebase: \(error)")
+            } else {
+                print("User profile saved to Firebase successfully")
+            }
+        }
+    }
+    
+    func fetchUserProfile(completion: @escaping (UserProfile?) -> Void) {
+        guard isAuthenticated else { 
+            completion(nil)
+            return 
+        }
+        
+        db.collection("userProfiles").document("current").getDocument { document, error in
+            if let error = error {
+                print("Error fetching user profile from Firebase: \(error)")
+                completion(nil)
+                return
+            }
+            
+            if let document = document, document.exists {
+                completion(self.parseUserProfile(from: document))
+            } else {
+                completion(nil)
+            }
+        }
+    }
+    
+    // MARK: - Achievement Operations
+    
+    func saveAchievement(_ achievement: Achievement) {
+        guard isAuthenticated else { return }
+        
+        let achievementData: [String: Any] = [
+            "title": achievement.title,
+            "description": achievement.description,
+            "icon": achievement.icon,
+            "isUnlocked": achievement.isUnlocked,
+            "progress": achievement.progress,
+            "target": achievement.target,
+            "dateUnlocked": achievement.dateUnlocked ?? Date(),
+            "lastUpdated": Date()
+        ]
+        
+        db.collection("achievements").document(achievement.title).setData(achievementData) { error in
+            if let error = error {
+                print("Error saving achievement to Firebase: \(error)")
+            } else {
+                print("Achievement saved to Firebase successfully")
+            }
+        }
+    }
+    
+    func fetchAchievements(completion: @escaping ([Achievement]) -> Void) {
+        guard isAuthenticated else { 
+            completion([])
+            return 
+        }
+        
+        db.collection("achievements")
+            .order(by: "dateUnlocked", descending: true)
+            .getDocuments { snapshot, error in
+                if let error = error {
+                    print("Error fetching achievements from Firebase: \(error)")
+                    completion([])
+                    return
+                }
+                
+                var achievements: [Achievement] = []
+                for document in snapshot?.documents ?? [] {
+                    if let achievement = self.parseAchievement(from: document) {
+                        achievements.append(achievement)
+                    }
+                }
+                completion(achievements)
+            }
+    }
+    
+    // MARK: - Buddy Operations
+    
+    func saveBuddy(_ buddy: Buddy) {
+        guard isAuthenticated else { return }
+        
+        let buddyData: [String: Any] = [
+            "id": buddy.id.uuidString,
+            "name": buddy.name,
+            "profileImage": buddy.profileImage,
+            "distance": buddy.distance,
+            "focus": buddy.focus,
+            "bio": buddy.bio,
+            "isMatched": buddy.isMatched,
+            "lastUpdated": Date()
+        ]
+        
+        db.collection("buddies").document(buddy.id.uuidString).setData(buddyData) { error in
+            if let error = error {
+                print("Error saving buddy to Firebase: \(error)")
+            } else {
+                print("Buddy saved to Firebase successfully")
+            }
+        }
+    }
+    
+    func fetchBuddies(completion: @escaping ([Buddy]) -> Void) {
+        guard isAuthenticated else { 
+            completion([])
+            return 
+        }
+        
+        db.collection("buddies")
+            .order(by: "distance", descending: false)
+            .getDocuments { snapshot, error in
+                if let error = error {
+                    print("Error fetching buddies from Firebase: \(error)")
+                    completion([])
+                    return
+                }
+                
+                var buddies: [Buddy] = []
+                for document in snapshot?.documents ?? [] {
+                    if let buddy = self.parseBuddy(from: document) {
+                        buddies.append(buddy)
+                    }
+                }
+                completion(buddies)
+            }
+    }
+    
+    // MARK: - Challenge Operations
+    
+    func saveChallenge(_ challenge: Challenge) {
+        guard isAuthenticated else { return }
+        
+        let challengeData: [String: Any] = [
+            "id": challenge.id.uuidString,
+            "title": challenge.title,
+            "description": challenge.description,
+            "target": challenge.target,
+            "currentProgress": challenge.currentProgress,
+            "unit": challenge.unit,
+            "startDate": challenge.startDate,
+            "endDate": challenge.endDate,
+            "participants": challenge.participants,
+            "isActive": challenge.isActive,
+            "lastUpdated": Date()
+        ]
+        
+        db.collection("challenges").document(challenge.id.uuidString).setData(challengeData) { error in
+            if let error = error {
+                print("Error saving challenge to Firebase: \(error)")
+            } else {
+                print("Challenge saved to Firebase successfully")
+            }
+        }
+    }
+    
+    func fetchChallenges(completion: @escaping ([Challenge]) -> Void) {
+        guard isAuthenticated else { 
+            completion([])
+            return 
+        }
+        
+        db.collection("challenges")
+            .order(by: "startDate", descending: true)
+            .getDocuments { snapshot, error in
+                if let error = error {
+                    print("Error fetching challenges from Firebase: \(error)")
+                    completion([])
+                    return
+                }
+                
+                var challenges: [Challenge] = []
+                for document in snapshot?.documents ?? [] {
+                    if let challenge = self.parseChallenge(from: document) {
+                        challenges.append(challenge)
+                    }
+                }
+                completion(challenges)
+            }
+    }
+    
+    // MARK: - Data Synchronization
+    
+    func syncAllData() {
+        // This method will be called by UnifiedDataManager
+        // to ensure all cloud data is synchronized
+        print("Syncing all data to Firebase...")
+    }
+    
+    // MARK: - Private Parsing Methods
+    
+    private func parseWorkout(from document: QueryDocumentSnapshot) -> Workout? {
+        let data = document.data()
+        
+        guard let idString = data["id"] as? String,
+              let id = UUID(uuidString: idString),
+              let typeString = data["type"] as? String,
+              let type = Workout.WorkoutType(rawValue: typeString),
+              let duration = data["duration"] as? TimeInterval,
+              let caloriesBurned = data["caloriesBurned"] as? Int,
+              let date = data["date"] as? Date,
+              let notes = data["notes"] as? String,
+              let exercisesData = data["exercises"] as? [[String: Any]] else {
+            return nil
+        }
+        
+        let exercises = exercisesData.compactMap { parseExercise(from: $0) }
+                
+                return Workout(
+            type: type,
+            duration: duration,
+            caloriesBurned: caloriesBurned,
+            date: date,
+            notes: notes,
+                    exercises: exercises
+                )
+            }
+            
+    private func parseExercise(from data: [String: Any]) -> Exercise? {
+        guard let name = data["name"] as? String,
+              let sets = data["sets"] as? Int,
+              let reps = data["reps"] as? Int else {
+            return nil
+        }
+        
+        let weight = data["weight"] as? Double
+        let duration = data["duration"] as? TimeInterval
+        
+        return Exercise(
+            name: name,
+            sets: sets,
+            reps: reps,
+            weight: weight,
+            duration: duration
+        )
+    }
+    
+    private func parseUserProfile(from document: DocumentSnapshot) -> UserProfile? {
+        guard let data = document.data() else { return nil }
+        
+        guard let name = data["name"] as? String,
+              let email = data["email"] as? String,
+              let fitnessGoals = data["fitnessGoals"] as? [String],
+              let currentWeight = data["currentWeight"] as? Double,
+              let height = data["height"] as? Double,
+              let age = data["age"] as? Int,
+              let activityLevelString = data["activityLevel"] as? String,
+              let activityLevel = UserProfile.ActivityLevel(rawValue: activityLevelString) else {
+            return nil
+        }
+        
+        let targetWeight = data["targetWeight"] as? Double
+        
+        return UserProfile(
+            name: name,
+            email: email,
+            fitnessGoals: fitnessGoals,
+            currentWeight: currentWeight,
+            targetWeight: targetWeight,
+            height: height,
+            age: age,
+            activityLevel: activityLevel
+        )
+    }
+    
+    private func parseAchievement(from document: QueryDocumentSnapshot) -> Achievement? {
+        let data = document.data()
+        
+        guard let title = data["title"] as? String,
+              let description = data["description"] as? String,
+              let icon = data["icon"] as? String,
+              let isUnlocked = data["isUnlocked"] as? Bool,
+              let progress = data["progress"] as? Int,
+              let target = data["target"] as? Int else {
+            return nil
+        }
+        
+        let dateUnlocked = data["dateUnlocked"] as? Date
+        
+        return Achievement(
+            title: title,
+            description: description,
+            icon: icon,
+            isUnlocked: isUnlocked,
+            progress: progress,
+            target: target,
+            dateUnlocked: dateUnlocked
+        )
+    }
+    
+    private func parseBuddy(from document: QueryDocumentSnapshot) -> Buddy? {
+        let data = document.data()
+        
+        guard let idString = data["id"] as? String,
+              let id = UUID(uuidString: idString),
+              let name = data["name"] as? String,
+              let profileImage = data["profileImage"] as? String,
+              let distance = data["distance"] as? Double,
+              let focus = data["focus"] as? [String],
+              let bio = data["bio"] as? String,
+              let isMatched = data["isMatched"] as? Bool else {
+            return nil
+        }
+        
+        return Buddy(
+            name: name,
+            profileImage: profileImage,
+            distance: distance,
+            focus: focus,
+            bio: bio,
+            isMatched: isMatched
+        )
+    }
+    
+    private func parseChallenge(from document: QueryDocumentSnapshot) -> Challenge? {
+        let data = document.data()
+        
+        guard let idString = data["id"] as? String,
+              let id = UUID(uuidString: idString),
+              let title = data["title"] as? String,
+              let description = data["description"] as? String,
+              let target = data["target"] as? Int,
+              let currentProgress = data["currentProgress"] as? Int,
+              let unit = data["unit"] as? String,
+              let startDate = data["startDate"] as? Date,
+              let endDate = data["endDate"] as? Date,
+              let participants = data["participants"] as? Int,
+              let isActive = data["isActive"] as? Bool else {
+            return nil
+        }
+        
+        return Challenge(
+            title: title,
+            description: description,
+            target: target,
+            currentProgress: currentProgress,
+            unit: unit,
+            startDate: startDate,
+            endDate: endDate,
+            participants: participants,
+            isActive: isActive
+        )
+    }
+}
